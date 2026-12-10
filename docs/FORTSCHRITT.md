@@ -1,6 +1,6 @@
 # Fortschritt
 
-Aktuelle Phase: **2 – Vorlagen & Versand** (in Arbeit)
+Aktuelle Phase: **3 – Empfang & Verlauf** (in Arbeit)
 
 ## Phase 0 – Grundgerüst
 
@@ -34,7 +34,24 @@ Aktuelle Phase: **2 – Vorlagen & Versand** (in Arbeit)
 - [x] Status anpassbar (Name, Farbe, Reihenfolge, „gilt als abgeschlossen“, Automatik-Rollen)
 - [x] Notizen an Projekt, Firma, Firma im Projekt (Markdown); Aufgaben je Projekt; Aktivitäts-Timeline
 
+- [x] Release 0.2.0 geprüft: Image startet mit `docker-compose.yml`
+
 ## Phase 2 – Vorlagen & Versand
+
+- [x] Postfach-Einstellungen (IMAP/SMTP, Zugangsdaten verschlüsselt) mit Verbindungstest und „Gesendet“-Ordner-Erkennung
+- [x] Absenderdaten und Signatur (HTML)
+- [x] Vorlagen mit HTML-Editor (TipTap), Typen, Platzhaltern, Warnung bei unbekannten Platzhaltern, Standard-Anhängen, Duplizieren
+- [x] Textbausteine mit Kürzel (`;kuerzel` + Leertaste im Editor)
+- [x] Versand-Assistent: Firmenauswahl, Empfänger je Firma, Vorlage, Anhänge mit Gesamtgröße, Vorschau je Firma
+- [x] Warteschlange mit einstellbarer Pause, Fortschrittsanzeige, Wiederholung bei Fehlern, Abbrechen/erneut senden
+- [x] Je Firma eine eigene Mail (kein CC zwischen Firmen), eigene Message-ID, Ablage per IMAP-APPEND in „Gesendet“
+- [x] Testversand an die eigene Adresse ([TEST], wird nicht gespeichert)
+- [x] Entwürfe mit automatischem Speichern; Übersicht unter „Entwürfe“
+- [x] Status „Angefragt“ und Anfragedatum automatisch nach dem Versand
+- [x] Verbindungsstatus (Ampeln im Footer) und Fehlerprotokoll (Zugangsdaten geschwärzt, 90 Tage)
+- [x] Integrationstest gegen GreenMail (auch in CI), E2E-Test „Postfach einrichten → Vorlage → Versand“
+
+## Phase 3 – Empfang & Verlauf
 
 - [ ] in Arbeit
 

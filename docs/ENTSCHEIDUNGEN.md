@@ -77,3 +77,23 @@ Die Liste liegt als Einstellung (`mail.freieDomains`) in der DB und ist pflegbar
 ## 2026-12-10 – Dateien im Volume unter zufälliger ID
 
 Dateien liegen unter `DATA_DIR/dateien/<xx>/<uuid>`; der Originalname steht nur in der DB. Uploads werden auf erlaubte Endungen, Größe (50 MB) und bei PDF/Bildern auf die Dateisignatur geprüft. Ausgeliefert wird mit `Content-Security-Policy: sandbox` und `nosniff`.
+
+## 2026-12-10 – Editor: TipTap
+
+Für den HTML-Editor wird TipTap 3 (ProseMirror) genutzt: schlank, ohne Cloud-Dienst, gut steuerbar (Platzhalter und Textbausteine an der Cursorposition einfügen). Das Ergebnis wird serverseitig mit sanitize-html bereinigt, bevor es gespeichert oder verschickt wird.
+
+## 2026-12-10 – Versand-Warteschlange in der Tabelle `mail`
+
+Ausgehende Mails werden sofort als Zeile in `mail` mit `versandStatus = warteschlange` angelegt (fertig personalisiert). Ein Hintergrundjob versendet sie seriell mit der eingestellten Pause. Bei Fehlern wird nach 1, 5 und 15 Minuten erneut versucht (insgesamt 4 Versuche), danach steht die Mail auf „fehler“ und kann im Projekt erneut gesendet oder abgebrochen werden. So überlebt die Warteschlange einen Neustart, und Verlauf und Warteschlange nutzen dieselben Daten.
+
+## 2026-12-10 – Textbausteine per Kürzel `;kuerzel`
+
+Im Editor wird `;kuerzel` gefolgt von einer Leertaste durch den Textbaustein ersetzt. Das Semikolon kommt in normalem Text kaum direkt vor einem Wort vor; zusätzlich gibt es eine Auswahlliste in der Werkzeugleiste.
+
+## 2026-12-10 – Testversand wird nicht gespeichert
+
+Ein Testversand geht mit Beispieldaten bzw. den Daten der ersten Firma und dem Präfix „[TEST]“ an die eigene Absenderadresse. Er erzeugt keine Zeile in `mail` und keine Aktivität, damit der Verlauf der Firmen sauber bleibt.
+
+## 2026-12-10 – GreenMail in CI
+
+Die CI startet GreenMail als Service-Container; die Mail-Integrationstests laufen dort mit `MAIL_TEST=1`. Lokal werden sie ohne laufenden Test-Mailserver übersprungen, damit `npm run verify` überall funktioniert.
