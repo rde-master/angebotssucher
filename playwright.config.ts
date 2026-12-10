@@ -5,6 +5,8 @@ const PORT = 4173;
 export default defineConfig({
 	testDir: 'tests/e2e',
 	testMatch: '**/*.e2e.ts',
+	workers: 1,
+	fullyParallel: false,
 	use: { baseURL: `http://localhost:${PORT}` },
 	webServer: {
 		// Echter Produktionsserver (node server.js) mit eigenem Testdatenverzeichnis
