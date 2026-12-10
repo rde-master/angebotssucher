@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.4.0](https://github.com/rde-master/angebotssucher/compare/v0.3.0...v0.4.0) (2026-12-10)
+
+* E2E-Ablauf Antwort abrufen, zuordnen, Angebot markieren und antworten ([c6beb1a](https://github.com/rde-master/angebotssucher/commit/c6beb1abd91f388598653afecee8e0c5e8bc458f))
+
+### Neue Funktionen
+
+* Angebote je Firma im Projekt (Tabelle und Service) ([d782967](https://github.com/rde-master/angebotssucher/commit/d7829672d97ce0314a5cbfada47304efe2614972))
+* Eingang zum Zuordnen, Mailverlauf, PDF-Vorschau, Antworten aus der App und „Als Angebot markieren“ ([ceae4db](https://github.com/rde-master/angebotssucher/commit/ceae4dba079846fab9317a0720f631f723320c22))
+* IMAP-Abruf mit Erkennung über Adresse, Domain und Header, Abwesenheitsnotizen und Bounces ([2c8f1d5](https://github.com/rde-master/angebotssucher/commit/2c8f1d5af667583d3ce2c8288ce0e07d4d349e26))
+
+### Fehlerbehebungen
+
+* Antworten kurz nach dem Versand trotz sekundengenauer IMAP-Zeit zuordnen ([091314e](https://github.com/rde-master/angebotssucher/commit/091314ef2460c9697fc506a4eaab8fb97863e433))
+
+### Dokumentation
+
+* Fortschritt und Entscheidungen zu Phase 3 ([c44cae6](https://github.com/rde-master/angebotssucher/commit/c44cae6552dab375829ee06812003ff0af6fee91))
+
 ## [0.3.0](https://github.com/rde-master/angebotssucher/compare/v0.2.0...v0.3.0) (2026-12-10)
 
 * E2E-Versandtest und GreenMail in der CI ([52aab4e](https://github.com/rde-master/angebotssucher/commit/52aab4e1df0c17cbc41ea00eb0a6443facaf79a1))
