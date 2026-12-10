@@ -15,6 +15,13 @@
       "when": 1796937922363,
       "tag": "0001_benutzer",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796938367676,
+      "tag": "0002_stammdaten",
+      "breakpoints": true
     }
   ]
 }

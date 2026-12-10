@@ -1,11 +1,13 @@
 import { redirect } from '@sveltejs/kit';
 import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
 import { building } from '$app/env';
-import { APP_SECRET, LOG_LEVEL } from '$app/env/private';
+import { APP_SECRET, DATA_DIR, LOG_LEVEL } from '$app/env/private';
 import { requireAppSecret } from '#lib/env-parsers.js';
 import { initDatabase } from '#lib/server/db/index.js';
 import { SESSION_COOKIE, setSessionCookie } from '#lib/server/http.js';
 import { setLogLevel } from '#lib/server/log.js';
+import { setDataDir } from '#lib/server/pfade.js';
+import { standardDatenAnlegen } from '#lib/server/services/stammdaten.js';
 import { hatBenutzer, sitzungPruefen } from '#lib/server/services/auth.js';
 import { starteHintergrundjobs } from '#lib/server/jobs/index.js';
 
@@ -13,7 +15,9 @@ export const init: ServerInit = async () => {
 	if (building) return;
 	setLogLevel(LOG_LEVEL);
 	requireAppSecret(APP_SECRET);
+	setDataDir(DATA_DIR);
 	await initDatabase();
+	standardDatenAnlegen();
 	starteHintergrundjobs();
 };
 
