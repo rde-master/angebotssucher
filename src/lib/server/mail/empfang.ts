@@ -16,6 +16,7 @@ import {
 	type KontaktEingabe
 } from '../services/firmen';
 import { protokolliereFehler } from '../services/protokoll';
+import { appUrl, benachrichtige, imapStoerungMelden } from '../services/pushover';
 import { projektFirmaHolen, statusAutomatik } from '../services/projekte';
 import {
 	istAutomatischeAntwort,
@@ -328,8 +329,27 @@ export async function verarbeiteEingang(
 
 	if (zugeordnet) {
 		nachZuordnung(m.id, bounceInfo);
+		const pf = projektFirmaHolen(ziel!.projektFirmaId);
+		if (unzustellbar) {
+			await benachrichtige('unzustellbar', {
+				titel: `Unzustellbar: ${pf?.firmaName ?? 'Firma'}`,
+				text: `${bounceInfo?.adresse ? `${bounceInfo.adresse}: ` : ''}${bounceInfo?.grund ?? ''}`,
+				url: appUrl(`/projekte/${ziel!.projektId}/firmen/${ziel!.projektFirmaId}`)
+			});
+		} else if (!automatisch) {
+			await benachrichtige('antwort', {
+				titel: `Antwort von ${pf?.firmaName ?? von}`,
+				text: `${betreff}${pf ? `\n${pf.projektTitel}` : ''}`,
+				url: appUrl(`/mails/${m.id}`)
+			});
+		}
 	} else {
 		log.info('mail', `Neue Mail im Eingang zum Zuordnen: ${betreff}`);
+		await benachrichtige('eingang', {
+			titel: 'Neue Mail zum Zuordnen',
+			text: `${vonName ? `${vonName} <${von}>` : von}: ${betreff}`,
+			url: appUrl('/eingang')
+		});
 	}
 	return {
 		status: 'gespeichert',
@@ -582,6 +602,7 @@ async function abrufIntern(): Promise<AbrufErgebnis> {
 	} catch (error) {
 		meldeFehler('imap', (error as Error).message);
 		protokolliereFehler('imap', 'Abruf des Postfachs fehlgeschlagen', error);
+		await imapStoerungMelden();
 		throw error;
 	}
 }

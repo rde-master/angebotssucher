@@ -10,6 +10,9 @@
 		{ href: '/einstellungen/textbausteine', label: 'Textbausteine' },
 		{ href: '/einstellungen/gewerke', label: 'Gewerke' },
 		{ href: '/einstellungen/status', label: 'Status' },
+		{ href: '/einstellungen/angebote', label: 'Angebote & Erinnerungen' },
+		{ href: '/einstellungen/benachrichtigungen', label: 'Benachrichtigungen' },
+		{ href: '/einstellungen/kalender', label: 'Kalender-Abo' },
 		{ href: '/einstellungen/konto', label: 'Konto & Anmeldung' }
 	];
 </script>
