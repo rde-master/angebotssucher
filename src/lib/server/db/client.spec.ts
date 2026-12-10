@@ -45,11 +45,16 @@ describe('migrateWithBackup', () => {
 	it('sichert eine bestehende Datenbank vor ausstehenden Migrationen', async () => {
 		const file = path.join(dir, 'app.db');
 		const backupDir = path.join(dir, 'sicherungen');
+		// Älterer Stand: nur die erste Migration ist eingespielt
+		const alt = path.join(dir, 'migrationen-alt');
+		fs.cpSync(MIGRATIONS, alt, { recursive: true });
+		const journalFile = path.join(alt, 'meta', '_journal.json');
+		const journal = JSON.parse(fs.readFileSync(journalFile, 'utf8')) as { entries: unknown[] };
+		journal.entries = journal.entries.slice(0, 1);
+		fs.writeFileSync(journalFile, JSON.stringify(journal));
 		const client = openDatabase(file);
-		await migrateWithBackup(client, { migrationsFolder: MIGRATIONS, backupDir });
-		// Simuliert einen älteren Stand: letzte Migration als nicht eingespielt markieren
-		client.exec('DELETE FROM __drizzle_migrations');
-		client.exec('DROP TABLE einstellung');
+		await migrateWithBackup(client, { migrationsFolder: alt, backupDir });
+		expect(countPendingMigrations(client, MIGRATIONS)).toBeGreaterThan(0);
 		const result = await migrateWithBackup(client, { migrationsFolder: MIGRATIONS, backupDir });
 		expect(result.backup).toBeDefined();
 		expect(fs.existsSync(result.backup!)).toBe(true);

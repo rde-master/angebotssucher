@@ -1,11 +1,65 @@
-import type { ServerInit } from '@sveltejs/kit/hooks';
+import { redirect } from '@sveltejs/kit';
+import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
 import { building } from '$app/env';
-import { APP_SECRET } from '$app/env/private';
+import { APP_SECRET, LOG_LEVEL } from '$app/env/private';
 import { requireAppSecret } from '#lib/env-parsers.js';
 import { initDatabase } from '#lib/server/db/index.js';
+import { SESSION_COOKIE, setSessionCookie } from '#lib/server/http.js';
+import { setLogLevel } from '#lib/server/log.js';
+import { hatBenutzer, sitzungPruefen } from '#lib/server/services/auth.js';
+import { starteHintergrundjobs } from '#lib/server/jobs/index.js';
 
 export const init: ServerInit = async () => {
 	if (building) return;
+	setLogLevel(LOG_LEVEL);
 	requireAppSecret(APP_SECRET);
 	await initDatabase();
+	starteHintergrundjobs();
+};
+
+/** Pfade, die ohne Anmeldung erreichbar sind (eigene Prüfung per Token o. Ä.). */
+const OEFFENTLICH = [
+	/^\/health$/,
+	/^\/login$/,
+	/^\/einrichtung$/,
+	/^\/kalender\/[^/]+\.ics$/,
+	/^\/api\/v1(\/|$)/,
+	/^\/mcp$/
+];
+
+const THEMES = new Set(['auto', 'light', 'dark']);
+
+export const handle: Handle = async ({ event, resolve }) => {
+	const theme = event.cookies.get('theme') ?? 'auto';
+	event.locals.theme = (THEMES.has(theme) ? theme : 'auto') as App.Locals['theme'];
+	event.locals.benutzer = null;
+
+	const pfad = event.url.pathname;
+	const oeffentlich = OEFFENTLICH.some((re) => re.test(pfad));
+
+	if (!oeffentlich || pfad === '/login' || pfad === '/einrichtung') {
+		const token = event.cookies.get(SESSION_COOKIE);
+		const sitzung = sitzungPruefen(token);
+		if (sitzung && token) {
+			event.locals.benutzer = sitzung.benutzer;
+			setSessionCookie(event.cookies, token, sitzung.laeuftAb, event.url.protocol === 'https:');
+		}
+	}
+
+	if (!oeffentlich) {
+		if (!hatBenutzer()) redirect(303, '/einrichtung');
+		if (!event.locals.benutzer) {
+			const ziel = pfad + event.url.search;
+			redirect(303, ziel === '/' ? '/login' : `/login?ziel=${encodeURIComponent(ziel)}`);
+		}
+	}
+
+	const response = await resolve(event, {
+		transformPageChunk: ({ html }) => html.replace('%theme%', event.locals.theme)
+	});
+	response.headers.set('X-Content-Type-Options', 'nosniff');
+	response.headers.set('Referrer-Policy', 'same-origin');
+	if (!response.headers.has('X-Frame-Options'))
+		response.headers.set('X-Frame-Options', 'SAMEORIGIN');
+	return response;
 };

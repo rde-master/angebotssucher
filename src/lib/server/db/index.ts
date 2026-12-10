@@ -1,8 +1,10 @@
 import path from 'node:path';
 import { DATA_DIR } from '$app/env/private';
+import { log } from '../log';
 import { createDb, migrateWithBackup, openDatabase, type AppDatabase } from './client';
+import { getDb, hasDb, setDb } from './instance';
 
-let instance: AppDatabase | undefined;
+export { getDb };
 
 export const MIGRATIONS_FOLDER = path.resolve('drizzle');
 
@@ -12,19 +14,15 @@ export function databaseFile(): string {
 
 /** Öffnet die Datenbank und spielt Migrationen ein. Wird einmal beim Start aufgerufen. */
 export async function initDatabase(): Promise<AppDatabase> {
-	if (instance) return instance;
+	if (hasDb()) return getDb();
 	const client = openDatabase(databaseFile());
 	const result = await migrateWithBackup(client, {
 		migrationsFolder: MIGRATIONS_FOLDER,
 		backupDir: path.join(DATA_DIR, 'sicherungen')
 	});
-	if (result.backup) console.info(`[db] Sicherung vor Migration: ${result.backup}`);
-	if (result.applied > 0) console.info(`[db] ${result.applied} Migration(en) eingespielt`);
-	instance = createDb(client);
-	return instance;
-}
-
-export function getDb(): AppDatabase {
-	if (!instance) throw new Error('Datenbank ist noch nicht initialisiert');
-	return instance;
+	if (result.backup) log.info('db', `Sicherung vor Migration: ${result.backup}`);
+	if (result.applied > 0) log.info('db', `${result.applied} Migration(en) eingespielt`);
+	const db = createDb(client);
+	setDb(db);
+	return db;
 }

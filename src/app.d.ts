@@ -4,8 +4,11 @@ declare global {
 	const __APP_VERSION__: string;
 
 	namespace App {
+		interface Locals {
+			benutzer: { id: number; benutzername: string } | null;
+			theme: 'auto' | 'light' | 'dark';
+		}
 		// interface Error {}
-		// interface Locals {}
 		// interface PageData {}
 		// interface PageState {}
 		// interface Platform {}
