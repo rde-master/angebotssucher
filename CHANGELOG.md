@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.3.0](https://github.com/rde-master/angebotssucher/compare/v0.2.0...v0.3.0) (2026-12-10)
+
+* E2E-Versandtest und GreenMail in der CI ([52aab4e](https://github.com/rde-master/angebotssucher/commit/52aab4e1df0c17cbc41ea00eb0a6443facaf79a1))
+
+### Neue Funktionen
+
+* Postfach-Einstellungen, Vorlagen-Editor, Textbausteine und Versand-Assistent ([20c680b](https://github.com/rde-master/angebotssucher/commit/20c680bf763a133db6f028683a510753e96f61ea))
+* Tabellen für Mails, Vorlagen und Entwürfe, verschlüsselte Zugangsdaten, Fehlerprotokoll ([289bd15](https://github.com/rde-master/angebotssucher/commit/289bd15f714ead9a093c376e24c9ee66ed573878))
+* Versand über SMTP mit Warteschlange, Platzhaltern und Ablage in „Gesendet“ ([f6779a7](https://github.com/rde-master/angebotssucher/commit/f6779a79eb9643dd7c03b3d84be82f2598b64fec))
+
+### Dokumentation
+
+* Fortschritt und Entscheidungen zu Phase 2 ([9902cd9](https://github.com/rde-master/angebotssucher/commit/9902cd94cf628f9eb3ef3d247f9b9f28275664ef))
+
+### Umbau
+
+* Service Worker in eigenen Ordner mit eigener tsconfig ([3ae5af2](https://github.com/rde-master/angebotssucher/commit/3ae5af295f909822f8d49ac93f057ffdab389e2f))
+
 ## [0.2.0](https://github.com/rde-master/angebotssucher/compare/v0.1.0...v0.2.0) (2026-12-10)
 
 * CHANGELOG.md von der Prettier-Prüfung ausnehmen ([0ad9f54](https://github.com/rde-master/angebotssucher/commit/0ad9f54c0ca642c447f8e90c0847941e0acd0e77))
