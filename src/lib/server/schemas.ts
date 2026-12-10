@@ -40,3 +40,16 @@ export const projektSchema = z.object({
 	antwortfrist: f.optionalDatum(),
 	budget: f.optionalBetrag()
 });
+
+export const angebotSchema = z.object({
+	bezeichnung: f.text(200),
+	brutto: f
+		.optionalBetrag()
+		.refine((v) => v !== null, 'Betrag brutto ist erforderlich')
+		.transform((v) => v ?? 0),
+	netto: f.optionalBetrag(),
+	mwst: f.optionalBetrag(),
+	gueltigBis: f.optionalDatum(),
+	datum: f.optionalDatum(),
+	statusSetzen: f.checkbox()
+});

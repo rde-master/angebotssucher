@@ -424,3 +424,43 @@ export const fehlerprotokoll = sqliteTable(
 	},
 	(t) => [index('fehlerprotokoll_zeit_idx').on(t.zeit)]
 );
+
+/** Angebote je Firma im Projekt (mehrere möglich, genau eines ist „aktuell“). */
+export const angebot = sqliteTable(
+	'angebot',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		projektFirmaId: integer('projekt_firma_id')
+			.notNull()
+			.references(() => projektFirma.id, { onDelete: 'cascade' }),
+		bezeichnung: text('bezeichnung').notNull().default(''),
+		bruttoCent: integer('brutto_cent').notNull(),
+		nettoCent: integer('netto_cent'),
+		mwstCent: integer('mwst_cent'),
+		gueltigBis: text('gueltig_bis'),
+		datum: text('datum'),
+		aktuell: integer('aktuell', { mode: 'boolean' }).notNull().default(false),
+		/** Weitere Kriterien (Schlüssel → Wert), siehe Einstellungen */
+		kriterien: text('kriterien', { mode: 'json' })
+			.$type<Record<string, string | number | null>>()
+			.notNull()
+			.default({}),
+		mailId: integer('mail_id').references(() => mail.id, { onDelete: 'set null' }),
+		erstelltAm: text('erstellt_am').notNull().default(jetzt),
+		aktualisiertAm: text('aktualisiert_am').notNull().default(jetzt)
+	},
+	(t) => [index('angebot_pf_idx').on(t.projektFirmaId)]
+);
+
+export const angebotDatei = sqliteTable(
+	'angebot_datei',
+	{
+		angebotId: integer('angebot_id')
+			.notNull()
+			.references(() => angebot.id, { onDelete: 'cascade' }),
+		dateiId: text('datei_id')
+			.notNull()
+			.references(() => datei.id, { onDelete: 'cascade' })
+	},
+	(t) => [primaryKey({ columns: [t.angebotId, t.dateiId] })]
+);
