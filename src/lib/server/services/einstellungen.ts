@@ -2,8 +2,64 @@ import { eq } from 'drizzle-orm';
 import { getDb } from '../db/instance';
 import { einstellung } from '../db/schema';
 
+export type Sicherheit = 'ssl' | 'starttls' | 'keine';
+
+export type ServerZugang = {
+	host: string;
+	port: number;
+	sicherheit: Sicherheit;
+	benutzer: string;
+	/** AES-verschlüsselt (siehe geheimnis.ts), leer = nicht gesetzt */
+	passwort: string;
+};
+
+export type MailKonto = {
+	imap: ServerZugang;
+	smtp: ServerZugang;
+	absenderAdresse: string;
+	/** IMAP-Ordner, die nach Antworten durchsucht werden */
+	ordner: string[];
+	gesendetOrdner: string;
+	gesendetAblegen: boolean;
+};
+
+export type DienstStatus = {
+	letzterErfolg: string | null;
+	letzterFehler: string | null;
+	fehlermeldung: string | null;
+	fehlerSeit: string | null;
+	fehlversuche: number;
+	hinweisGesendet: boolean;
+};
+
+const leererDienst: DienstStatus = {
+	letzterErfolg: null,
+	letzterFehler: null,
+	fehlermeldung: null,
+	fehlerSeit: null,
+	fehlversuche: 0,
+	hinweisGesendet: false
+};
+
 /** Alle Einstellungen mit Standardwerten. Neue Einstellungen nur hier ergänzen. */
 export const STANDARD_EINSTELLUNGEN = {
+	'mail.konto': {
+		imap: { host: '', port: 993, sicherheit: 'ssl', benutzer: '', passwort: '' },
+		smtp: { host: '', port: 465, sicherheit: 'ssl', benutzer: '', passwort: '' },
+		absenderAdresse: '',
+		ordner: ['INBOX'],
+		gesendetOrdner: '',
+		gesendetAblegen: true
+	} as MailKonto,
+	'mail.abrufMinuten': 5,
+	'mail.versandPauseSekunden': 5,
+	'mail.maxAnhangMB': 20,
+	'mail.externeBilderErlauben': false,
+	absender: { name: '', anschrift: '', telefon: '', anzeigename: '' },
+	'signatur.html': '',
+	'dienst.imap': leererDienst,
+	'dienst.smtp': leererDienst,
+	'dienst.pushover': leererDienst,
 	'login.maxVersuche': 5,
 	'login.sperrMinuten': 15,
 	'app.zuletztGeseheneVersion': '',

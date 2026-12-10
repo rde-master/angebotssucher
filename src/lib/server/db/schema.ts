@@ -279,3 +279,148 @@ export const projektAnhang = sqliteTable(
 	},
 	(t) => [primaryKey({ columns: [t.projektId, t.dateiId] })]
 );
+
+// ---------------------------------------------------------------------------
+// Vorlagen, Mails, Versand (Phase 2/3)
+// ---------------------------------------------------------------------------
+
+export const VORLAGEN_TYPEN = ['anfrage', 'nachfassen', 'absage', 'auftrag', 'sonstiges'] as const;
+
+export const vorlage = sqliteTable('vorlage', {
+	id: integer('id').primaryKey({ autoIncrement: true }),
+	name: text('name').notNull(),
+	typ: text('typ', { enum: VORLAGEN_TYPEN }).notNull().default('anfrage'),
+	betreff: text('betreff').notNull().default(''),
+	html: text('html').notNull().default(''),
+	signatur: integer('signatur', { mode: 'boolean' }).notNull().default(true),
+	erstelltAm: text('erstellt_am').notNull().default(jetzt),
+	aktualisiertAm: text('aktualisiert_am').notNull().default(jetzt)
+});
+
+export const vorlageAnhang = sqliteTable(
+	'vorlage_anhang',
+	{
+		vorlageId: integer('vorlage_id')
+			.notNull()
+			.references(() => vorlage.id, { onDelete: 'cascade' }),
+		dateiId: text('datei_id')
+			.notNull()
+			.references(() => datei.id, { onDelete: 'cascade' })
+	},
+	(t) => [primaryKey({ columns: [t.vorlageId, t.dateiId] })]
+);
+
+export const textbaustein = sqliteTable('textbaustein', {
+	id: integer('id').primaryKey({ autoIncrement: true }),
+	name: text('name').notNull(),
+	kuerzel: text('kuerzel'),
+	html: text('html').notNull(),
+	sortierung: integer('sortierung').notNull().default(0)
+});
+
+/** Mails (gesendet und empfangen). Ausgehende Mails dienen zugleich als Versand-Warteschlange. */
+export const mail = sqliteTable(
+	'mail',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		richtung: text('richtung', { enum: ['aus', 'ein'] }).notNull(),
+		projektId: integer('projekt_id').references(() => projekt.id, { onDelete: 'cascade' }),
+		projektFirmaId: integer('projekt_firma_id').references(() => projektFirma.id, {
+			onDelete: 'set null'
+		}),
+		firmaId: integer('firma_id').references(() => firma.id, { onDelete: 'set null' }),
+		messageId: text('message_id').notNull(),
+		inReplyTo: text('in_reply_to'),
+		referenzen: text('referenzen'),
+		von: text('von').notNull().default(''),
+		vonName: text('von_name'),
+		an: text('an', { mode: 'json' }).$type<string[]>().notNull().default([]),
+		cc: text('cc', { mode: 'json' }).$type<string[]>().notNull().default([]),
+		betreff: text('betreff').notNull().default(''),
+		text: text('text'),
+		html: text('html'),
+		datum: text('datum').notNull().default(jetzt),
+		art: text('art', {
+			enum: ['anfrage', 'nachfassen', 'absage', 'auftrag', 'sonstiges', 'antwort']
+		}),
+		// Ausgang
+		versandStatus: text('versand_status', {
+			enum: ['warteschlange', 'sendet', 'gesendet', 'fehler']
+		}),
+		versandGruppe: text('versand_gruppe'),
+		versuche: integer('versuche').notNull().default(0),
+		naechsterVersuchAm: text('naechster_versuch_am'),
+		fehler: text('fehler'),
+		// Eingang
+		zuordnung: text('zuordnung', { enum: ['automatisch', 'manuell', 'offen', 'ignoriert'] }),
+		automatisch: integer('automatisch', { mode: 'boolean' }).notNull().default(false),
+		rueckkehrAm: text('rueckkehr_am'),
+		unzustellbar: integer('unzustellbar', { mode: 'boolean' }).notNull().default(false),
+		imapOrdner: text('imap_ordner'),
+		imapUid: integer('imap_uid'),
+		rohDateiId: text('roh_datei_id'),
+		gelesen: integer('gelesen', { mode: 'boolean' }).notNull().default(true),
+		erstelltAm: text('erstellt_am').notNull().default(jetzt)
+	},
+	(t) => [
+		uniqueIndex('mail_message_id_idx').on(t.messageId, t.richtung),
+		index('mail_pf_idx').on(t.projektFirmaId, t.datum),
+		index('mail_projekt_idx').on(t.projektId, t.datum),
+		index('mail_versand_idx').on(t.versandStatus, t.naechsterVersuchAm),
+		index('mail_zuordnung_idx').on(t.zuordnung)
+	]
+);
+
+export const mailAnhang = sqliteTable(
+	'mail_anhang',
+	{
+		mailId: integer('mail_id')
+			.notNull()
+			.references(() => mail.id, { onDelete: 'cascade' }),
+		dateiId: text('datei_id')
+			.notNull()
+			.references(() => datei.id, { onDelete: 'cascade' }),
+		inline: integer('inline', { mode: 'boolean' }).notNull().default(false),
+		contentId: text('content_id')
+	},
+	(t) => [primaryKey({ columns: [t.mailId, t.dateiId] })]
+);
+
+/** Angefangene Mails (Anfragen und Antworten). */
+export const entwurf = sqliteTable('entwurf', {
+	id: integer('id').primaryKey({ autoIncrement: true }),
+	art: text('art', { enum: ['versand', 'antwort'] }).notNull(),
+	projektId: integer('projekt_id').references(() => projekt.id, { onDelete: 'cascade' }),
+	projektFirmaIds: text('projekt_firma_ids', { mode: 'json' })
+		.$type<number[]>()
+		.notNull()
+		.default([]),
+	antwortAufMailId: integer('antwort_auf_mail_id').references(() => mail.id, {
+		onDelete: 'cascade'
+	}),
+	vorlageId: integer('vorlage_id').references(() => vorlage.id, { onDelete: 'set null' }),
+	betreff: text('betreff').notNull().default(''),
+	html: text('html').notNull().default(''),
+	anhangIds: text('anhang_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+	empfaenger: text('empfaenger', { mode: 'json' })
+		.$type<Record<string, string[]>>()
+		.notNull()
+		.default({}),
+	erstelltAm: text('erstellt_am').notNull().default(jetzt),
+	aktualisiertAm: text('aktualisiert_am').notNull().default(jetzt)
+});
+
+export const fehlerprotokoll = sqliteTable(
+	'fehlerprotokoll',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		zeit: text('zeit').notNull().default(jetzt),
+		stufe: text('stufe', { enum: ['fehler', 'warnung'] })
+			.notNull()
+			.default('fehler'),
+		bereich: text('bereich').notNull(),
+		meldung: text('meldung').notNull(),
+		details: text('details')
+	},
+	(t) => [index('fehlerprotokoll_zeit_idx').on(t.zeit)]
+);

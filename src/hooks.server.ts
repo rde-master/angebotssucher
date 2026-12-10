@@ -9,12 +9,13 @@ import { setLogLevel } from '#lib/server/log.js';
 import { setDataDir } from '#lib/server/pfade.js';
 import { standardDatenAnlegen } from '#lib/server/services/stammdaten.js';
 import { hatBenutzer, sitzungPruefen } from '#lib/server/services/auth.js';
-import { starteHintergrundjobs } from '#lib/server/jobs/index.js';
+import { starteHintergrundjobs } from '#lib/server/jobs/alle.js';
+import { setAppSecret } from '#lib/server/geheimnis.js';
 
 export const init: ServerInit = async () => {
 	if (building) return;
 	setLogLevel(LOG_LEVEL);
-	requireAppSecret(APP_SECRET);
+	setAppSecret(requireAppSecret(APP_SECRET));
 	setDataDir(DATA_DIR);
 	await initDatabase();
 	standardDatenAnlegen();
