@@ -19,6 +19,22 @@
 		{ href: '/einstellungen', label: 'Einstellungen', zahl: 0 }
 	]);
 
+	let suchfeld: HTMLInputElement | undefined = $state();
+
+	/** Globales Tastenkürzel: „/“ oder Strg/Cmd+K fokussiert die Suche. */
+	function tastenkuerzel(e: KeyboardEvent) {
+		const ziel = e.target as HTMLElement | null;
+		const imFeld =
+			ziel?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(ziel?.tagName ?? '');
+		const strgK = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k';
+		if (strgK || (e.key === '/' && !imFeld && !e.ctrlKey && !e.metaKey && !e.altKey)) {
+			e.preventDefault();
+			menuOffen = true;
+			suchfeld?.focus();
+			suchfeld?.select();
+		}
+	}
+
 	function aktiv(href: string) {
 		return href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
 	}
@@ -28,6 +44,8 @@
 		menuOffen = false;
 	});
 </script>
+
+<svelte:window onkeydown={tastenkuerzel} />
 
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 
@@ -50,6 +68,20 @@
 		<a class="brand brand-side" href="/">
 			<img src="/icon.svg" alt="" width="28" height="28" /> Angebotssucher
 		</a>
+		<form class="suche" role="search" method="GET" action="/suche">
+			<label class="visually-hidden" for="globale-suche">Suche</label>
+			<input
+				id="globale-suche"
+				bind:this={suchfeld}
+				type="search"
+				name="q"
+				placeholder="Suchen …"
+				value={page.url.pathname === '/suche' ? (page.url.searchParams.get('q') ?? '') : ''}
+				aria-keyshortcuts="/ Control+K Meta+K"
+				autocomplete="off"
+			/>
+			<kbd aria-hidden="true">/</kbd>
+		</form>
 		<ul>
 			{#each navigation as item (item.href)}
 				<li>
@@ -102,6 +134,11 @@
 				<Ampel ampel={data.dienste.imap} label="IMAP" />
 				<Ampel ampel={data.dienste.smtp} label="SMTP" />
 			</a>
+			{#if data.dienste.pushover}
+				<a href="/einstellungen/benachrichtigungen" class="dienste" title="Pushover-Status">
+					<Ampel ampel={data.dienste.pushover} label="Pushover" />
+				</a>
+			{/if}
 		</footer>
 	</div>
 </div>
@@ -147,6 +184,28 @@
 		background: var(--bg-elev);
 		border-right: 1px solid var(--border);
 		overflow-y: auto;
+	}
+	.suche {
+		position: relative;
+	}
+	.suche input {
+		width: 100%;
+		padding-right: 2rem;
+	}
+	.suche kbd {
+		position: absolute;
+		right: 0.5rem;
+		top: 50%;
+		translate: 0 -50%;
+		font-size: 0.75rem;
+		color: var(--text-muted);
+		border: 1px solid var(--border);
+		border-radius: 4px;
+		padding: 0 0.35rem;
+		pointer-events: none;
+	}
+	.suche input:focus + kbd {
+		display: none;
 	}
 	.brand-side {
 		padding: 0.2rem 0.5rem 0.6rem;
