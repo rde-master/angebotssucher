@@ -1,6 +1,6 @@
 # Fortschritt
 
-Aktuelle Phase: **3 – Empfang & Verlauf** (in Arbeit)
+Aktuelle Phase: **4 – Angebote & Dashboards** (in Arbeit)
 
 ## Phase 0 – Grundgerüst
 
@@ -51,7 +51,26 @@ Aktuelle Phase: **3 – Empfang & Verlauf** (in Arbeit)
 - [x] Verbindungsstatus (Ampeln im Footer) und Fehlerprotokoll (Zugangsdaten geschwärzt, 90 Tage)
 - [x] Integrationstest gegen GreenMail (auch in CI), E2E-Test „Postfach einrichten → Vorlage → Versand“
 
+- [x] Release 0.3.0 geprüft: Image startet mit `docker-compose.yml`
+
 ## Phase 3 – Empfang & Verlauf
+
+- [x] IMAP-Abruf als Hintergrundjob (Intervall einstellbar) und „Jetzt abrufen“; Ordner nur lesend geöffnet, keine Flags verändert
+- [x] Erkennung über Kontaktadresse, Firmendomain (auch Subdomains, ohne Freemail) und `In-Reply-To`/`References`
+- [x] Nur aktive Projekte und nur Mails seit dem ersten Versand; private Mails werden nicht gespeichert
+- [x] Eingang zum Zuordnen mit Vorschlag, Absender optional als Kontakt speichern, Ignorieren
+- [x] Mailverlauf je Firma im Projekt (gesendet/empfangen, Anhänge, Notizen), Mailansicht mit bereinigtem HTML in Sandbox
+- [x] Externe Bilder blockiert (per Klick oder Einstellung ladbar), eingebettete Bilder werden angezeigt
+- [x] PDF-Vorschau mit pdf.js
+- [x] Antworten aus der App mit Vorlage, Zitat, korrekten Headern und automatischem Entwurf
+- [x] Notizen an Mails
+- [x] „Als Angebot markieren“ (Angebot mit Betrag, Datum, gültig bis; Status optional „Angebot liegt vor“)
+- [x] Abwesenheitsnotizen (Markierung, Rückkehrdatum, kein Statuswechsel) und unzustellbare Mails (Markierung, erneut senden)
+- [x] „Rückfrage offen“ an Mail/Firma, wird beim Antworten aus der App entfernt
+- [x] Statusautomatik „Antwort erhalten“, neue Mails im Projekt-Dashboard, Hinweis bei anhaltenden IMAP-Fehlern
+- [x] Tests: Erkennung (Unit), Zuordnung (Unit), Abruf gegen GreenMail, E2E „Antwort abrufen → zuordnen → Angebot → antworten“
+
+## Phase 4 – Angebote & Dashboards
 
 - [ ] in Arbeit
 

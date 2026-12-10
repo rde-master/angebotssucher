@@ -97,3 +97,33 @@ Ein Testversand geht mit Beispieldaten bzw. den Daten der ersten Firma und dem P
 ## 2026-12-10 – GreenMail in CI
 
 Die CI startet GreenMail als Service-Container; die Mail-Integrationstests laufen dort mit `MAIL_TEST=1`. Lokal werden sie ohne laufenden Test-Mailserver übersprungen, damit `npm run verify` überall funktioniert.
+
+## 2026-12-10 – IMAP-Abruf nur lesend und zweistufig
+
+Ordner werden mit `EXAMINE` (nur lesend) geöffnet, damit sich der Gelesen-Status im Postfach nie ändert. Für neue Mails werden zuerst nur Umschlag und wenige Header geladen; nur Mails, die zu einer Firma, einer App-Mail oder einem Bounce passen könnten, werden vollständig geladen und verarbeitet. Der Stand wird je Ordner als UIDVALIDITY + letzte UID gespeichert; ändert sich UIDVALIDITY, wird ab dem ersten Versand neu gesucht (Duplikate verhindert die Message-ID).
+
+Folge: Wird ein archiviertes Projekt wieder aktiv, werden Mails aus der Zeit der Archivierung nicht nachträglich übernommen.
+
+## 2026-12-10 – Firmendomain inklusive Subdomains
+
+Absender wie `info@mail.firma.de` werden der Firma mit Domain `firma.de` zugeordnet. Freemail-Domains zählen nie.
+
+## 2026-12-10 – Ignorierte Mails bleiben gespeichert
+
+Eine im Eingang ignorierte Mail bleibt mit Status „ignoriert“ in der DB, damit sie beim nächsten Abruf nicht wieder auftaucht. Sie erscheint nirgends in der Oberfläche.
+
+## 2026-12-10 – Darstellung empfangener Mails
+
+HTML wird beim Speichern mit sanitize-html bereinigt und in einem iframe mit `sandbox` (ohne Skripte, ohne Same-Origin) und eigener CSP angezeigt. Externe Bilder sind standardmäßig blockiert (Zählpixel) und lassen sich per Klick oder in den Einstellungen erlauben. Eingebettete Bilder (`cid:`) werden als data-URI eingesetzt, weil der Sandbox-iframe keinen Zugriff auf die Sitzung hat.
+
+## 2026-12-10 – „Rückfrage offen“ endet mit erfolgreichem Versand
+
+Die Markierung wird entfernt, sobald die Antwort tatsächlich gesendet wurde, nicht schon beim Einreihen. Schlägt der Versand fehl, bleibt die Rückfrage sichtbar.
+
+## 2026-12-10 – Angebote-Tabelle bereits in Phase 3
+
+„Als Angebot markieren“ braucht die Angebote. Tabelle `angebot` (mehrere je Firma im Projekt, genau eines „aktuell“, weitere Kriterien als JSON) und `angebot_datei` sind deshalb schon da; Bearbeiten, Kriterien und Preisvergleich folgen in Phase 4.
+
+## 2026-12-10 – Unzustellbar: erneut senden
+
+Nach einem Bounce lässt sich die zuletzt gesendete Mail an die Firma mit gleichem Inhalt und gleichen Anhängen an eine korrigierte Adresse erneut senden; die Markierung wird dabei entfernt.
