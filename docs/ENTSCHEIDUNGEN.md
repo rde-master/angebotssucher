@@ -61,3 +61,19 @@ Keine Bildbearbeitung im Container nötig: `node scripts/icons.mjs` rendert die 
 ## 2026-12-10 – ESLint-Regel `svelte/no-navigation-without-resolve` aus
 
 Die App läuft immer unter `/` (keine Basis-URL); `resolve()` an jedem Link brächte nur Rauschen.
+
+## 2026-12-10 – Status mit Automatik-Rollen
+
+Status sind frei anpassbar. Damit Automatiken (Versand → „Angefragt“, erste Antwort → „Antwort erhalten“, „Als Angebot markieren“) auch nach dem Umbenennen funktionieren, tragen die Standardstatus eine feste Rolle. Die Automatik greift nur, wenn der aktuelle Status in der Reihenfolge davor steht und nicht als abgeschlossen gilt. Ein verwendeter Status lässt sich nur mit Ersatzstatus löschen.
+
+## 2026-12-10 – Firma im Projekt je Gewerk
+
+`projekt_firma` ist eindeutig je (Projekt, Firma, Gewerk). So kann eine Firma für zwei Gewerke anbieten; Preisvergleich und Budget laufen je Gewerk.
+
+## 2026-12-10 – Freemail-Domains in den Einstellungen
+
+Die Liste liegt als Einstellung (`mail.freieDomains`) in der DB und ist pflegbar. Freemail-Domains werden nie als Firmendomain gespeichert und nicht aus Kontaktadressen übernommen.
+
+## 2026-12-10 – Dateien im Volume unter zufälliger ID
+
+Dateien liegen unter `DATA_DIR/dateien/<xx>/<uuid>`; der Originalname steht nur in der DB. Uploads werden auf erlaubte Endungen, Größe (50 MB) und bei PDF/Bildern auf die Dateisignatur geprüft. Ausgeliefert wird mit `Content-Security-Policy: sandbox` und `nosniff`.

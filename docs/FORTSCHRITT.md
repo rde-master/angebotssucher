@@ -1,6 +1,6 @@
 # Fortschritt
 
-Aktuelle Phase: **0 – Grundgerüst** (in Arbeit)
+Aktuelle Phase: **2 – Vorlagen & Versand** (in Arbeit)
 
 ## Phase 0 – Grundgerüst
 
@@ -21,9 +21,22 @@ Aktuelle Phase: **0 – Grundgerüst** (in Arbeit)
 - [x] Seite „Was ist neu“ (CHANGELOG.md) + Version im Footer + einmaliger Hinweis nach Update
 - [x] Seite „Verwendete Bibliotheken“ (beim Build aus `package-lock.json` erzeugt)
 
-### Offen
+- [x] Release 0.1.0 geprüft: Image in GHCR öffentlich und mit dem Repo verknüpft, startet mit `docker-compose.yml`
 
-- [ ] Release 0.1.0 prüfen, GHCR-Paket öffentlich stellen und mit dem Repo verknüpfen
+## Phase 1 – Stammdaten
+
+- [x] Firmen: Name, Gewerke, Anschrift, Website, Telefon, Domains, Bewertung, Favorit; Suche und Filter
+- [x] Duplikatprüfung (Name, Domain, E-Mail) beim Anlegen
+- [x] Kontakte mit Anrede/Titel, Hauptkontakt; Briefanrede `{{anrede}}`; Domain wird aus der Mailadresse übernommen (außer Freemail)
+- [x] Gewerke als pflegbare Liste (Standardliste beim ersten Start)
+- [x] Projekte mit Beschreibung, Adresse, Antwortfrist, Budget gesamt und je Gewerk, Status aktiv/abgeschlossen/archiviert, Anhänge
+- [x] Firmen dem Projekt zuordnen (mit Gewerk, gefiltert nach Gewerk), Status je Firma (Tabelle und Kacheln)
+- [x] Status anpassbar (Name, Farbe, Reihenfolge, „gilt als abgeschlossen“, Automatik-Rollen)
+- [x] Notizen an Projekt, Firma, Firma im Projekt (Markdown); Aufgaben je Projekt; Aktivitäts-Timeline
+
+## Phase 2 – Vorlagen & Versand
+
+- [ ] in Arbeit
 
 ## Bekannte Probleme
 
