@@ -1,0 +1,21 @@
+# Beispiel-Stack für Dockhand (oder `docker compose up -d`).
+# Vorher APP_SECRET setzen, z. B. in einer .env-Datei neben dieser Datei:
+#   APP_SECRET=<Ausgabe von `openssl rand -hex 32`>
+#   BASE_URL=https://angebote.example.lan
+services:
+  angebotssucher:
+    image: ghcr.io/rde-master/angebotssucher:latest
+    container_name: angebotssucher
+    restart: unless-stopped
+    environment:
+      APP_SECRET: ${APP_SECRET:?APP_SECRET muss gesetzt sein}
+      TZ: ${TZ:-Europe/Berlin}
+      BASE_URL: ${BASE_URL:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - '3000:3000'
+    volumes:
+      - angebotssucher-data:/data
+
+volumes:
+  angebotssucher-data:
