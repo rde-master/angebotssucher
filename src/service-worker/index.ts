@@ -1,6 +1,3 @@
-/// <reference no-default-lib="true"/>
-/// <reference lib="esnext" />
-/// <reference lib="webworker" />
 // Speichert nur die App-Oberfläche (Build-Dateien, Icons) zwischen – keine Daten offline.
 import { version } from '$app/env';
 import { assets, immutable } from '$app/manifest';
