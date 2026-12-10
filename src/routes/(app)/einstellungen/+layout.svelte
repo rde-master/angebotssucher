@@ -5,6 +5,9 @@
 	let { children }: LayoutProps = $props();
 
 	const bereiche = [
+		{ href: '/einstellungen/postfach', label: 'Postfach' },
+		{ href: '/einstellungen/absender', label: 'Absender & Signatur' },
+		{ href: '/einstellungen/textbausteine', label: 'Textbausteine' },
 		{ href: '/einstellungen/gewerke', label: 'Gewerke' },
 		{ href: '/einstellungen/status', label: 'Status' },
 		{ href: '/einstellungen/konto', label: 'Konto & Anmeldung' }

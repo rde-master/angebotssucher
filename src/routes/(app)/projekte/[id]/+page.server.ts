@@ -27,6 +27,8 @@ import {
 	type ProjektStatus
 } from '#lib/server/services/projekte.js';
 import { gewerkeListe, statusListe } from '#lib/server/services/stammdaten.js';
+import { entwuerfe, entwurfLoeschen } from '#lib/server/services/entwuerfe.js';
+import { erneutSenden, versandAbbrechen, warteschlange } from '#lib/server/mail/versand.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ params }) => {
@@ -43,6 +45,8 @@ export const load: PageServerLoad = ({ params }) => {
 		notizen: ladeNotizen({ projektId }),
 		anhaenge: projektAnhaenge(projektId),
 		aktivitaeten: aktivitaeten({ projektId }, 40),
+		warteschlange: warteschlange(projektId),
+		entwuerfe: entwuerfe(projektId),
 		alleFirmen: firmenListe().map((x) => ({
 			id: x.id,
 			name: x.name,
@@ -116,6 +120,15 @@ export const actions: Actions = {
 	anhangEntfernen: async ({ request, params }) => {
 		const fd = await request.formData();
 		projektAnhangEntfernen(projektIdAus(params), feld(fd, 'dateiId'));
+	},
+	erneutSenden: async ({ request }) => {
+		erneutSenden(Number(feld(await request.formData(), 'mailId')));
+	},
+	versandAbbrechen: async ({ request }) => {
+		versandAbbrechen(Number(feld(await request.formData(), 'mailId')));
+	},
+	entwurfLoeschen: async ({ request }) => {
+		entwurfLoeschen(Number(feld(await request.formData(), 'id')));
 	},
 	...notizAktionen((p) => ({ projektId: Number(p.id) }))
 };

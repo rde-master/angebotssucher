@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { enhance } from '$app/forms';
+	import Ampel from '#lib/components/Ampel.svelte';
 	import ThemeSwitch from '#lib/components/ThemeSwitch.svelte';
 	import type { LayoutProps } from './$types';
 
@@ -8,12 +9,14 @@
 	let theme = $derived(data.theme);
 	let menuOffen = $state(false);
 
-	const navigation = [
-		{ href: '/', label: 'Start' },
-		{ href: '/projekte', label: 'Projekte' },
-		{ href: '/firmen', label: 'Firmen' },
-		{ href: '/einstellungen', label: 'Einstellungen' }
-	];
+	let navigation = $derived([
+		{ href: '/', label: 'Start', zahl: 0 },
+		{ href: '/projekte', label: 'Projekte', zahl: 0 },
+		{ href: '/firmen', label: 'Firmen', zahl: 0 },
+		{ href: '/vorlagen', label: 'Vorlagen', zahl: 0 },
+		{ href: '/entwuerfe', label: 'Entwürfe', zahl: data.anzahl.entwuerfe },
+		{ href: '/einstellungen', label: 'Einstellungen', zahl: 0 }
+	]);
 
 	function aktiv(href: string) {
 		return href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
@@ -49,7 +52,9 @@
 		<ul>
 			{#each navigation as item (item.href)}
 				<li>
-					<a href={item.href} aria-current={aktiv(item.href) ? 'page' : undefined}>{item.label}</a>
+					<a href={item.href} aria-current={aktiv(item.href) ? 'page' : undefined}>
+						{item.label}{#if item.zahl}<span class="badge">{item.zahl}</span>{/if}
+					</a>
 				</li>
 			{/each}
 		</ul>
@@ -81,6 +86,11 @@
 			<span>Angebotssucher {__APP_VERSION__}</span>
 			<a href="/neu">Was ist neu</a>
 			<a href="/bibliotheken">Verwendete Bibliotheken</a>
+			<a href="/protokoll">Fehlerprotokoll</a>
+			<a href="/einstellungen/postfach" class="dienste" title="Verbindungsstatus">
+				<Ampel ampel={data.dienste.imap} label="IMAP" />
+				<Ampel ampel={data.dienste.smtp} label="SMTP" />
+			</a>
 		</footer>
 	</div>
 </div>
@@ -179,6 +189,11 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
+	}
+	.dienste {
+		display: inline-flex;
+		gap: 0.75rem;
+		color: inherit;
 	}
 	.footer {
 		display: flex;

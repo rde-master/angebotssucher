@@ -7,6 +7,7 @@
 	import Notizen from '#lib/components/Notizen.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import Timeline from '#lib/components/Timeline.svelte';
+	import VersandFortschritt from '#lib/components/VersandFortschritt.svelte';
 	import { datum, euro, heute } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
@@ -62,7 +63,8 @@
 			</select>
 		</form>
 		<a class="btn" href="/projekte/{p.id}/bearbeiten">Bearbeiten</a>
-		<button class="btn btn-primary" onclick={() => (hinzufuegenOffen = true)}>+ Firmen</button>
+		<button class="btn" onclick={() => (hinzufuegenOffen = true)}>+ Firmen</button>
+		<a class="btn btn-primary" href="/projekte/{p.id}/versand">Mail senden</a>
 	</div>
 </div>
 
@@ -74,6 +76,67 @@
 {/if}
 
 <div class="stack">
+	{#if page.url.searchParams.get('versand')}
+		<VersandFortschritt projektId={p.id} gruppe={page.url.searchParams.get('versand') ?? ''} />
+	{/if}
+	{#if data.warteschlange.length}
+		<section class="card">
+			<h2>Warteschlange</h2>
+			<ul class="list">
+				{#each data.warteschlange as m (m.id)}
+					<li class="row-between">
+						<div>
+							<strong>{m.an.join(', ')}</strong> – {m.betreff}
+							<div class="small" class:fehlertext={m.versandStatus === 'fehler'}>
+								{m.versandStatus === 'fehler'
+									? `Fehlgeschlagen nach ${m.versuche} Versuchen: ${m.fehler}`
+									: m.fehler
+										? `Neuer Versuch geplant (${m.fehler})`
+										: 'Wartet auf Versand'}
+							</div>
+						</div>
+						<div class="row">
+							<form method="POST" action="?/erneutSenden" use:enhance>
+								<input type="hidden" name="mailId" value={m.id} />
+								<button class="btn btn-sm">Erneut senden</button>
+							</form>
+							<form method="POST" action="?/versandAbbrechen" use:enhance>
+								<input type="hidden" name="mailId" value={m.id} />
+								<button class="btn btn-sm btn-danger">Verwerfen</button>
+							</form>
+						</div>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+	{#if data.entwuerfe.length}
+		<section class="card">
+			<h2>Entwürfe</h2>
+			<ul class="list">
+				{#each data.entwuerfe as e (e.id)}
+					<li class="row-between">
+						<a
+							href={e.art === 'antwort' && e.antwortAufMailId
+								? `/mails/${e.antwortAufMailId}/antworten?entwurf=${e.id}`
+								: `/projekte/${p.id}/versand?entwurf=${e.id}`}
+						>
+							{e.betreff || '(ohne Betreff)'}
+						</a>
+						<div class="row small muted">
+							{e.art === 'antwort' ? 'Antwort' : `${e.projektFirmaIds.length} Firma/Firmen`} · {datum(
+								e.aktualisiertAm
+							)}
+							<form method="POST" action="?/entwurfLoeschen" use:enhance>
+								<input type="hidden" name="id" value={e.id} />
+								<button class="btn btn-ghost btn-sm" aria-label="Entwurf löschen">✕</button>
+							</form>
+						</div>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
 	<!-- Status-Übersicht -->
 	<section class="card">
 		<div class="row-between">
@@ -224,6 +287,9 @@
 />
 
 <style>
+	.fehlertext {
+		color: var(--danger);
+	}
 	.frist-ueber {
 		color: var(--danger);
 		font-weight: 600;
