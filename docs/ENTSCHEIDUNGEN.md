@@ -37,3 +37,27 @@ Kleine, selbst gepflegte Gestaltung über CSS-Variablen (`light-dark()`, Dark/Li
 ## 2026-12-10 – GreenMail als Test-Mailserver
 
 Ein Container mit SMTP und IMAP, Benutzer werden beim ersten Login angelegt. Ermöglicht echte Tests für Versand, IMAP-APPEND in „Gesendet“ und Abruf, ohne ein echtes Postfach zu berühren.
+
+## 2026-12-10 – Anmeldung: scrypt, Sitzungen in der DB, Sperre global
+
+Passwörter mit scrypt (Node-Bordmittel, keine Abhängigkeit). Sitzungstoken (256 Bit) im HttpOnly-Cookie, in der DB nur als SHA-256-Hash; 30 Tage gleitender Ablauf. Da es genau einen Benutzer gibt, zählen Fehlversuche unabhängig vom eingegebenen Benutzernamen; während der Sperre wird auch das richtige Passwort abgelehnt. Mindestlänge Passwort: 10 Zeichen.
+
+## 2026-12-10 – Zugangsdaten mit AES-256-GCM
+
+Schlüssel per HKDF aus `APP_SECRET`. Format `v1:iv:tag:daten`, damit später ein Schlüsselwechsel möglich ist.
+
+## 2026-12-10 – Farbschema im Cookie
+
+Die Wahl Dark/Light/Auto wird im Cookie `theme` gespeichert und serverseitig ins `<html data-theme>` geschrieben – kein Aufflackern beim Laden. Farben über CSS `light-dark()`.
+
+## 2026-12-10 – Bibliotheksliste als virtuelles Vite-Modul
+
+Ein kleines Vite-Plugin liest beim Build `package-lock.json` und stellt `virtual:bibliotheken` bereit. Keine generierte Datei im Repo, die veralten kann. Node- und SQLite-Version werden zur Laufzeit ermittelt.
+
+## 2026-12-10 – App-Icons aus SVG per Playwright
+
+Keine Bildbearbeitung im Container nötig: `node scripts/icons.mjs` rendert die PNGs aus `static/icon.svg`; die PNGs liegen im Repo.
+
+## 2026-12-10 – ESLint-Regel `svelte/no-navigation-without-resolve` aus
+
+Die App läuft immer unter `/` (keine Basis-URL); `resolve()` an jedem Link brächte nur Rauschen.
