@@ -127,3 +127,31 @@ Die Markierung wird entfernt, sobald die Antwort tatsächlich gesendet wurde, ni
 ## 2026-12-10 – Unzustellbar: erneut senden
 
 Nach einem Bounce lässt sich die zuletzt gesendete Mail an die Firma mit gleichem Inhalt und gleichen Anhängen an eine korrigierte Adresse erneut senden; die Markierung wird dabei entfernt.
+
+## 2026-12-10 – Volltextsuche mit FTS5 und Triggern
+
+Eine FTS5-Tabelle `suche` (Tokenizer `unicode61 remove_diacritics 2`, damit „muller“ auch „Müller“ findet) wird per SQL-Trigger bei jedem Insert/Update/Delete der Quelltabellen gepflegt. So bleibt der Index ohne Code in den Services aktuell. Eingaben werden als Präfix-Phrasen (`"wort"*`, höchstens 8 Wörter) gesucht, damit FTS-Syntax aus der Eingabe nie ausgewertet wird. Treffer werden serverseitig escaped, nur `<mark>` ist HTML.
+
+## 2026-12-10 – PDF-Text per Hintergrundjob
+
+Der Text von PDF-Anhängen wird nicht beim Empfang, sondern von einem Job alle 5 Minuten extrahiert (pdf.js, höchstens 50 Seiten / 200.000 Zeichen). Ein fehlerhaftes PDF blockiert so weder Abruf noch Upload; es bekommt leeren Text und wird nicht erneut versucht.
+
+## 2026-12-10 – Kalender-Token nur gehasht, Adresse nur einmal sichtbar
+
+Gespeichert wird nur der SHA-256 des Tokens. Die Abo-Adresse erscheint deshalb nur direkt nach dem Erzeugen; wer sie verliert, erzeugt eine neue (die alte wird ungültig). Die Prüfung erfolgt zeitkonstant.
+
+## 2026-12-10 – Basis-URL für Links in Pushover und Kalender
+
+Links nutzen `BASE_URL`, sonst den Ursprung der letzten angemeldeten Anfrage. Hintergrundjobs haben keine Anfrage; ohne beides wird die Nachricht ohne Link gesendet.
+
+## 2026-12-10 – Termine als lokale Zeit
+
+`termin.beginn` wird als lokale Zeit (`YYYY-MM-DDTHH:mm`, Zeitzone aus `TZ`) gespeichert, so wie das Formular sie liefert; erst der ICS-Feed rechnet in UTC um. Fristen, Erinnerungen, Aufgaben und Ablaufdaten erscheinen im Kalender als ganztägige Einträge.
+
+## 2026-12-10 – Kriterien behalten ihren Schlüssel
+
+Die Werte weiterer Kriterien stehen als JSON am Angebot, adressiert über einen Schlüssel. Umbenennen ändert nur den Anzeigenamen; neue Kriterien bekommen einen aus dem Namen abgeleiteten, eindeutigen Schlüssel. Gelöschte Kriterien verschwinden aus der Anzeige, die Werte bleiben in der DB.
+
+## 2026-12-10 – Pushover-Fehler stören nie den Ablauf
+
+Benachrichtigungen werden nach dem eigentlichen Vorgang (z. B. Zuordnung) gesendet; Fehler landen im Fehlerprotokoll und in der Pushover-Ampel, nie als Ausnahme beim Aufrufer. Die tägliche Zusammenfassung wird höchstens einmal pro Tag gesendet, auch nach einem Neustart.

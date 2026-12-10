@@ -70,9 +70,21 @@ Aktuelle Phase: **4 – Angebote & Dashboards** (in Arbeit)
 - [x] Statusautomatik „Antwort erhalten“, neue Mails im Projekt-Dashboard, Hinweis bei anhaltenden IMAP-Fehlern
 - [x] Tests: Erkennung (Unit), Zuordnung (Unit), Abruf gegen GreenMail, E2E „Antwort abrufen → zuordnen → Angebot → antworten“
 
+- [x] Release 0.4.0 geprüft: Image startet mit `docker-compose.yml`
+
 ## Phase 4 – Angebote & Dashboards
 
-- [ ] in Arbeit
+- [x] Angebote erfassen und bearbeiten (Brutto Pflicht, netto/MwSt., Datum, gültig bis, PDF), mehrere je Firma, eines „aktuell“
+- [x] Weitere Kriterien je Angebot frei pflegbar (Text, Zahl, Datum, Sterne; Reihenfolge), Werte in Formular und Vergleich
+- [x] Preisvergleich je Gewerk (Brutto, aktuelles Angebot): Balken mit Budgetlinie, günstigstes markiert, Differenz in € und %, über/unter Budget farbig, Kriterien als Zeilen, Filter nach Gewerk
+- [x] Termine je Firma im Projekt (Besichtigung, Telefonat, Vor-Ort, Sonstiges)
+- [x] Projekt-Dashboard mit Fristen & Erinnerungen (Antwortfrist, „Keine Antwort“ nach X Tagen mit Nachfassen per Klick, ablaufende Angebote) und anstehenden Terminen
+- [x] Startseite: Kennzahlen, aktive Projekte mit Fortschritt, „Zu erledigen“, nächste Termine, letzte Aktivitäten
+- [x] Pushover (Antwort, Eingang, unzustellbar, tägliche Zusammenfassung zur einstellbaren Uhrzeit, IMAP-Störung), je Art abschaltbar, Testnachricht, Ampel im Footer
+- [x] Kalender-Abo (ICS) mit geheimem Token, nur gehasht gespeichert, neu erzeugbar/abschaltbar
+- [x] Globale Suche (FTS5, `/` bzw. Strg/Cmd+K) über Firmen, Kontakte, Projekte, Mails, Notizen, Dateinamen und PDF-Text, gruppiert mit Hervorhebung
+- [x] Aktueller Preis in der Projektliste der Firmenseite
+- [x] Tests: Preisvergleich, Nachfassen, Ablauf, Suche, Kalender, Pushover (Unit, `fetch` gemockt), Kriterien; E2E „Angebote → Vergleich → Termin → ICS → Suche → Kriterium“
 
 ## Bekannte Probleme
 
