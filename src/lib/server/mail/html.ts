@@ -81,3 +81,47 @@ export function textZuHtml(text: string): string {
 export function mailDokument(inhalt: string): string {
 	return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5; color: #1f2937;">${inhalt}</body></html>`;
 }
+
+/**
+ * Bereinigt das HTML empfangener Mails: keine Skripte, Formulare, Frames oder Event-Handler.
+ * Darstellung erfolgt zusätzlich in einem iframe mit Sandbox und eigener CSP.
+ */
+export function bereinigeMailHtml(html: string): string {
+	return sanitizeHtml(html, {
+		allowedTags: sanitizeHtml.defaults.allowedTags.concat([
+			'img',
+			'font',
+			'center',
+			'span',
+			'div',
+			'u',
+			's',
+			'small',
+			'big',
+			'sup',
+			'sub',
+			'hr',
+			'col',
+			'colgroup',
+			'caption'
+		]),
+		disallowedTagsMode: 'discard',
+		allowedAttributes: {
+			a: ['href', 'title', 'name'],
+			img: ['src', 'alt', 'width', 'height', 'title'],
+			font: ['color', 'face', 'size'],
+			table: ['width', 'border', 'cellpadding', 'cellspacing', 'align', 'bgcolor'],
+			td: ['width', 'colspan', 'rowspan', 'align', 'valign', 'bgcolor'],
+			th: ['width', 'colspan', 'rowspan', 'align', 'valign', 'bgcolor'],
+			tr: ['align', 'valign', 'bgcolor'],
+			col: ['width', 'span'],
+			'*': ['style', 'align', 'dir', 'class']
+		},
+		allowedSchemes: ['http', 'https', 'mailto', 'tel'],
+		allowedSchemesByTag: { img: ['http', 'https', 'data', 'cid'] },
+		allowProtocolRelative: false,
+		parseStyleAttributes: false,
+		// <style>-Blöcke werden verworfen; Inline-Styles bleiben (externe Ressourcen blockiert die CSP der Vorschau)
+		nonTextTags: ['style', 'script', 'textarea', 'option', 'noscript', 'title', 'head']
+	});
+}

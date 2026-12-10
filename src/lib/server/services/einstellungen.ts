@@ -52,6 +52,10 @@ export const STANDARD_EINSTELLUNGEN = {
 		gesendetAblegen: true
 	} as MailKonto,
 	'mail.abrufMinuten': 5,
+	/** Abrufstand je IMAP-Ordner (UIDVALIDITY und zuletzt gesehene UID) */
+	'mail.abrufStand': {} as Record<string, { uidValidity: string; letzteUid: number }>,
+	/** Zeitpunkt des letzten Abrufs (auch ohne neue Mails) */
+	'mail.letzterAbruf': null as string | null,
 	'mail.versandPauseSekunden': 5,
 	'mail.maxAnhangMB': 20,
 	'mail.externeBilderErlauben': false,
