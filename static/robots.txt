@@ -1,0 +1,3 @@
+# Private App: nicht indexieren
+User-agent: *
+Disallow: /
