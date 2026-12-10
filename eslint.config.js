@@ -17,10 +17,12 @@ export default defineConfig(
 	svelte.configs.prettier,
 	{
 		languageOptions: {
-			parserOptions: { projectService: { allowDefaultProject: ['server.js'] } },
+			parserOptions: { projectService: { allowDefaultProject: ['server.js', 'scripts/*.mjs'] } },
 			globals: { ...globals.browser, ...globals.node }
 		},
 		rules: {
+			// Keine Basis-URL im Einsatz: Links ohne resolve() sind in Ordnung
+			'svelte/no-navigation-without-resolve': 'off',
 			// typescript-eslint strongly recommend that you do not use the no-undef lint rule on TypeScript projects.
 			// see: https://typescript-eslint.io/troubleshooting/faqs/eslint/#i-get-errors-from-the-no-undef-rule-about-global-variables-not-being-defined-even-though-there-are-no-typescript-errors
 			'no-undef': 'off'
