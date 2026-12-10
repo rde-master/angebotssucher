@@ -45,6 +45,15 @@ const KOPF_FELDER = [
 
 type Ziel = { projektFirmaId: number; projektId: number; firmaId: number };
 
+/**
+ * Toleranz beim Vergleich „Mail nach dem ersten Versand“: IMAP liefert das Eingangsdatum nur
+ * sekundengenau, und die Uhr des Mailservers kann abweichen.
+ */
+const TOLERANZ_MS = 10 * 60_000;
+function mitToleranz(iso: string): string {
+	return new Date(new Date(iso).getTime() - TOLERANZ_MS).toISOString();
+}
+
 export type Entscheidung =
 	| { art: 'zuordnen'; ziel: Ziel }
 	| { art: 'offen'; firmaId: number | null; vorschlag: Ziel | null }
@@ -129,7 +138,7 @@ export function entscheideZuordnung(e: {
 	refs: string[];
 	datum: string;
 }): Entscheidung {
-	const kandidaten = aktiveAnfragen().filter((k) => k.seit && k.seit <= e.datum);
+	const kandidaten = aktiveAnfragen().filter((k) => k.seit && mitToleranz(k.seit) <= e.datum);
 	const aktiv = new Set(kandidaten.map((k) => k.projektFirmaId));
 	const ausHeadern = zieleAusHeadern(e.refs).filter((z) => aktiv.has(z.projektFirmaId));
 	const firmen = firmenZuAdresse(e.von);
@@ -449,7 +458,7 @@ type Kandidat = {
 
 /** Vorprüfung ohne Mailinhalt: Könnte die Mail zu uns gehören? */
 function vielleichtRelevant(k: Kandidat, seit: string): boolean {
-	if (k.eingang && k.eingang.toISOString() < seit) return false;
+	if (k.eingang && k.eingang.toISOString() < mitToleranz(seit)) return false;
 	if (istUnzustellbar(k.kopf, k.von, k.betreff)) return true;
 	if (firmenZuAdresse(k.von).length > 0) return true;
 	const refs = [...messageIds(k.kopf['in-reply-to']), ...messageIds(k.kopf['references'])];

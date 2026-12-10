@@ -48,6 +48,7 @@ function roh(m: RohMail): Promise<Buffer> {
 }
 
 const VOR_EINER_STUNDE = () => new Date(Date.now() - 3_600_000).toISOString();
+const VOR_EINER_SEKUNDE = () => new Date(Date.now() - 1000);
 
 /** Simuliert eine gesendete Anfrage: App-Mail, Anfragedatum, Status „Angefragt“. */
 function angefragt(pfId: number, messageId: string) {
@@ -213,6 +214,14 @@ describe('Empfang und Zuordnung', () => {
 		const daten = await roh({ von: 'alt@dach-a.de', messageId: '<einmalig@dach-a.de>' });
 		expect((await verarbeiteEingang(daten)).status).toBe('gespeichert');
 		expect((await verarbeiteEingang(daten)).status).toBe('doppelt');
+	});
+
+	it('akzeptiert sekundengenaue Eingangszeiten kurz nach dem Versand', async () => {
+		getDb().update(projekt).set({ ersterVersandAm: new Date().toISOString() }).run();
+		const r = await verarbeiteEingang(await roh({ von: 'alt@dach-a.de' }), {
+			eingang: VOR_EINER_SEKUNDE()
+		});
+		expect(r).toMatchObject({ status: 'gespeichert' });
 	});
 
 	it('ignoriert Mails zu archivierten Projekten und vor dem ersten Versand', async () => {
