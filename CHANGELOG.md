@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.2.0](https://github.com/rde-master/angebotssucher/compare/v0.1.0...v0.2.0) (2026-12-10)
+
+* CHANGELOG.md von der Prettier-Prüfung ausnehmen ([0ad9f54](https://github.com/rde-master/angebotssucher/commit/0ad9f54c0ca642c447f8e90c0847941e0acd0e77))
+* E2E-Test für Firmen und Projekte ([7ae76f0](https://github.com/rde-master/angebotssucher/commit/7ae76f0119e8a6bb1524b6d2eeafa2056b01ca26))
+
+### Neue Funktionen
+
+* Datenmodell und Services für Firmen, Kontakte, Projekte, Status, Notizen und Aufgaben ([1157024](https://github.com/rde-master/angebotssucher/commit/11570246db74dc4f04d49e73f899aee2d05b8a2e))
+* Firmenverwaltung mit Kontakten, Suche, Filtern und Duplikatprüfung ([9a4fdcb](https://github.com/rde-master/angebotssucher/commit/9a4fdcbaf21d32a9075df1e244e413ee34a995b4))
+* Gewerke und Status in den Einstellungen anpassbar ([1c25e84](https://github.com/rde-master/angebotssucher/commit/1c25e8476e017638239386a1efa98604484afffe))
+* Projekte mit Firmenzuordnung je Gewerk, Status, Aufgaben, Notizen und Anhängen ([944578b](https://github.com/rde-master/angebotssucher/commit/944578b9870426450072c084d940381ab456fbd8))
+
+### Dokumentation
+
+* Fortschritt und Entscheidungen zu Phase 1 ([1fa7369](https://github.com/rde-master/angebotssucher/commit/1fa73697c173afc10f82cdf32c268d0b4a61b1bb))
+
 ## [0.1.0](https://github.com/rde-master/angebotssucher/compare/v0.0.0...v0.1.0) (2026-12-10)
 
 * CI-Workflow und automatische Releases mit semantic-release und GHCR ([d1d3635](https://github.com/rde-master/angebotssucher/commit/d1d363550676991054644eb7f07930abb1826dc4))
