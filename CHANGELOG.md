@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.5.0](https://github.com/rde-master/angebotssucher/compare/v0.4.0...v0.5.0) (2026-12-10)
+
+* Preisvergleich, Hinweise, Suche, Kalender, Pushover und E2E-Ablauf Phase 4 ([10a51d3](https://github.com/rde-master/angebotssucher/commit/10a51d353d72c7b6ede5690df57059f78a09dcce))
+
+### Neue Funktionen
+
+* Angebote mit weiteren Kriterien, Termine und Preisvergleich im Projekt-Dashboard ([6fcdff5](https://github.com/rde-master/angebotssucher/commit/6fcdff520ccc19899fc9de16bba58348c61af590))
+* globale Volltextsuche über Firmen, Kontakte, Projekte, Mails, Notizen und PDF-Text ([01f01f1](https://github.com/rde-master/angebotssucher/commit/01f01f19a0b4f0d02aadb49ac340249d59e6884e))
+* Pushover-Benachrichtigungen und Kalender-Abo (ICS) ([3be8077](https://github.com/rde-master/angebotssucher/commit/3be80777356991f81c029aead7c8bbdca41d22a6))
+* Startseite mit Kennzahlen, aktiven Projekten, Terminen und Aufgaben ([e449fac](https://github.com/rde-master/angebotssucher/commit/e449fac9d2407346b54b39136f0cdbd7f80ce87a))
+
+### Dokumentation
+
+* Fortschritt und Entscheidungen zu Phase 4 ([9ba4237](https://github.com/rde-master/angebotssucher/commit/9ba423727820ac566431cd19ef584bcb96389122))
+
 ## [0.4.0](https://github.com/rde-master/angebotssucher/compare/v0.3.0...v0.4.0) (2026-12-10)
 
 * E2E-Ablauf Antwort abrufen, zuordnen, Angebot markieren und antworten ([c6beb1a](https://github.com/rde-master/angebotssucher/commit/c6beb1abd91f388598653afecee8e0c5e8bc458f))
