@@ -30,6 +30,15 @@ import {
 import { gewerkeListe, statusListe } from '#lib/server/services/stammdaten.js';
 import { entwuerfe, entwurfLoeschen } from '#lib/server/services/entwuerfe.js';
 import { erneutSenden, versandAbbrechen, warteschlange } from '#lib/server/mail/versand.js';
+import { heute } from '#lib/format.js';
+import { getEinstellung } from '#lib/server/services/einstellungen.js';
+import {
+	ablaufendeAngebote,
+	erinnerungenAlle,
+	nachfassenFaellig
+} from '#lib/server/services/hinweise.js';
+import { preisvergleich } from '#lib/server/services/preisvergleich.js';
+import { anstehendeTermine, terminArtLabel } from '#lib/server/services/termine.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ params }) => {
@@ -48,6 +57,34 @@ export const load: PageServerLoad = ({ params }) => {
 		anhaenge: projektAnhaenge(projektId),
 		aktivitaeten: aktivitaeten({ projektId }, 40),
 		warteschlange: warteschlange(projektId),
+		vergleich: preisvergleich(projektId),
+		termine: anstehendeTermine({ projektId, ab: `${heute()}T00:00`, limit: 10 }).map((t) => ({
+			id: t.id,
+			art: terminArtLabel(t.art),
+			beginn: t.beginn,
+			ort: t.ort,
+			pfId: t.pf.id,
+			firmaName: t.pf.firmaName
+		})),
+		hinweise: {
+			nachfassen: nachfassenFaellig(projektId).map((f) => ({
+				id: f.id,
+				firmaName: f.firmaName,
+				tage: f.tage
+			})),
+			erinnerungen: erinnerungenAlle(projektId).map((f) => ({
+				id: f.id,
+				firmaName: f.firmaName,
+				erinnerungAm: f.erinnerungAm!
+			})),
+			ablauf: ablaufendeAngebote(projektId).map((a) => ({
+				pfId: a.pf.id,
+				firmaName: a.pf.firmaName,
+				gueltigBis: a.gueltigBis,
+				bruttoCent: a.bruttoCent
+			})),
+			nachfassTage: getEinstellung('erinnerung.nachfassenTage')
+		},
 		entwuerfe: entwuerfe(projektId),
 		alleFirmen: firmenListe().map((x) => ({
 			id: x.id,

@@ -32,6 +32,20 @@ export type DienstStatus = {
 	hinweisGesendet: boolean;
 };
 
+export type KriteriumTyp = 'text' | 'zahl' | 'datum' | 'bewertung';
+export type Kriterium = { schluessel: string; name: string; typ: KriteriumTyp };
+
+export type PushoverArt = 'antwort' | 'eingang' | 'unzustellbar' | 'taeglich' | 'stoerung';
+export type PushoverEinstellung = {
+	/** User-Key (verschlüsselt) */
+	userKey: string;
+	/** API-Token der Anwendung (verschlüsselt) */
+	apiToken: string;
+	arten: Record<PushoverArt, boolean>;
+	/** Uhrzeit der täglichen Zusammenfassung (HH:MM, Zeitzone TZ) */
+	uhrzeit: string;
+};
+
 const leererDienst: DienstStatus = {
 	letzterErfolg: null,
 	letzterFehler: null,
@@ -64,6 +78,28 @@ export const STANDARD_EINSTELLUNGEN = {
 	'dienst.imap': leererDienst,
 	'dienst.smtp': leererDienst,
 	'dienst.pushover': leererDienst,
+	/** Weitere Kriterien je Angebot (erweiterbar) */
+	'angebot.kriterien': [
+		{ schluessel: 'start', name: 'Frühester Start', typ: 'datum' },
+		{ schluessel: 'dauer', name: 'Dauer', typ: 'text' },
+		{ schluessel: 'gewaehrleistung', name: 'Gewährleistung', typ: 'text' },
+		{ schluessel: 'zahlung', name: 'Zahlungsbedingungen', typ: 'text' },
+		{ schluessel: 'bauchgefuehl', name: 'Bauchgefühl', typ: 'bewertung' }
+	] as Kriterium[],
+	/** Hinweis „Nachfassen“, wenn eine Firma so viele Tage nach dem Versand nicht geantwortet hat */
+	'erinnerung.nachfassenTage': 7,
+	/** Hinweis auf Angebote, deren „gültig bis“ in so vielen Tagen abläuft */
+	'erinnerung.angebotAblaufTage': 7,
+	pushover: {
+		userKey: '',
+		apiToken: '',
+		arten: { antwort: true, eingang: true, unzustellbar: true, taeglich: true, stoerung: true },
+		uhrzeit: '08:00'
+	} as PushoverEinstellung,
+	/** Datum (YYYY-MM-DD) der letzten täglichen Zusammenfassung */
+	'pushover.letzteZusammenfassung': null as string | null,
+	/** SHA-256 des geheimen Tokens für den Kalender-Feed (leer = Feed aus) */
+	'kalender.tokenHash': '',
 	'login.maxVersuche': 5,
 	'login.sperrMinuten': 15,
 	'app.zuletztGeseheneVersion': '',

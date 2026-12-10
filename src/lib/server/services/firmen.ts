@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, exists, gte, inArray, sql, type SQL } from 'drizzle-orm';
 import { getDb } from '../db/instance';
 import {
+	angebot,
 	firma,
 	firmaDomain,
 	firmaGewerk,
@@ -215,10 +216,12 @@ export function projekteDerFirma(firmaId: number) {
 			gewerkName: gewerk.name,
 			statusName: status.name,
 			statusFarbe: status.farbe,
-			angefragtAm: projektFirma.angefragtAm
+			angefragtAm: projektFirma.angefragtAm,
+			bruttoCent: angebot.bruttoCent
 		})
 		.from(projektFirma)
 		.innerJoin(projekt, eq(projektFirma.projektId, projekt.id))
+		.leftJoin(angebot, and(eq(angebot.projektFirmaId, projektFirma.id), eq(angebot.aktuell, true)))
 		.innerJoin(status, eq(projektFirma.statusId, status.id))
 		.leftJoin(gewerk, eq(projektFirma.gewerkId, gewerk.id))
 		.where(eq(projektFirma.firmaId, firmaId))

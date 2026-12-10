@@ -5,10 +5,11 @@
 	import Aufgaben from '#lib/components/Aufgaben.svelte';
 	import FirmenHinzufuegen from '#lib/components/FirmenHinzufuegen.svelte';
 	import Notizen from '#lib/components/Notizen.svelte';
+	import Preisvergleich from '#lib/components/Preisvergleich.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import Timeline from '#lib/components/Timeline.svelte';
 	import VersandFortschritt from '#lib/components/VersandFortschritt.svelte';
-	import { datum, euro, heute } from '#lib/format.js';
+	import { datum, datumZeit, euro, heute } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -31,6 +32,10 @@
 			.filter((g) => g.firmen.length > 0 || !g.status.abgeschlossen)
 	);
 	const h = heute();
+	const hw = $derived(data.hinweise);
+	function tageBis(iso: string): number {
+		return Math.round((new Date(iso).getTime() - new Date(h).getTime()) / 86_400_000);
+	}
 </script>
 
 <svelte:head><title>{p.titel} – Angebotssucher</title></svelte:head>
@@ -258,6 +263,90 @@
 			</div>
 		{/if}
 	</section>
+
+	<Preisvergleich
+		gruppen={data.vergleich.gruppen}
+		kriterien={data.vergleich.kriterien}
+		projektId={p.id}
+	/>
+
+	<div class="grid-2">
+		<section class="card stack-sm" aria-labelledby="fristen-titel">
+			<h2 id="fristen-titel">Fristen &amp; Erinnerungen</h2>
+			{#if !p.antwortfrist && !hw.nachfassen.length && !hw.erinnerungen.length && !hw.ablauf.length}
+				<p class="small muted" style="margin: 0">Nichts offen.</p>
+			{/if}
+			<ul class="list hinweise">
+				{#if p.antwortfrist}
+					<li>
+						<span class="badge" class:badge-danger={p.antwortfrist < h}>Antwortfrist</span>
+						{datum(p.antwortfrist)}
+						{#if p.antwortfrist >= h}<span class="small muted">
+								(noch {tageBis(p.antwortfrist)} Tag(e))
+							</span>{:else}<span class="small">abgelaufen</span>{/if}
+					</li>
+				{/if}
+				{#each hw.nachfassen as f (f.id)}
+					<li class="row-between">
+						<span>
+							<span class="badge badge-warning">Keine Antwort</span>
+							<a href="/projekte/{p.id}/firmen/{f.id}">{f.firmaName}</a>
+							<span class="small muted">seit {f.tage} Tagen</span>
+						</span>
+						<a class="btn btn-sm" href="/projekte/{p.id}/versand?firmen={f.id}&typ=nachfassen">
+							Nachfassen
+						</a>
+					</li>
+				{/each}
+				{#each hw.erinnerungen as f (f.id)}
+					<li>
+						<span class="badge" class:badge-warning={f.erinnerungAm <= h}>Erinnerung</span>
+						<a href="/projekte/{p.id}/firmen/{f.id}">{f.firmaName}</a>
+						<span class="small muted">{datum(f.erinnerungAm)}</span>
+					</li>
+				{/each}
+				{#each hw.ablauf as a (a.pfId)}
+					<li>
+						<span class="badge badge-warning">Angebot läuft ab</span>
+						<a href="/projekte/{p.id}/firmen/{a.pfId}">{a.firmaName}</a>
+						<span class="small muted">{euro(a.bruttoCent)}, gültig bis {datum(a.gueltigBis)}</span>
+					</li>
+				{/each}
+			</ul>
+			{#if hw.nachfassen.length > 1}
+				<a
+					class="btn btn-sm"
+					href="/projekte/{p.id}/versand?firmen={hw.nachfassen
+						.map((f) => f.id)
+						.join(',')}&typ=nachfassen"
+				>
+					Alle {hw.nachfassen.length} nachfassen
+				</a>
+			{/if}
+			<p class="small faint" style="margin: 0">
+				Hinweis „Keine Antwort“ nach {hw.nachfassTage} Tagen; nachgefasst wird nie automatisch.
+			</p>
+		</section>
+		<section class="card stack-sm" aria-labelledby="termine-titel">
+			<h2 id="termine-titel">Anstehende Termine</h2>
+			{#if data.termine.length === 0}
+				<p class="small muted" style="margin: 0">
+					Keine Termine. Termine legst du bei der jeweiligen Firma an.
+				</p>
+			{:else}
+				<ul class="list">
+					{#each data.termine as t (t.id)}
+						<li>
+							<strong>{datumZeit(t.beginn)}</strong>
+							<span class="badge">{t.art}</span>
+							<a href="/projekte/{p.id}/firmen/{t.pfId}">{t.firmaName}</a>
+							{#if t.ort}<div class="small muted">{t.ort}</div>{/if}
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</section>
+	</div>
 
 	<div class="grid-2">
 		<div class="stack">

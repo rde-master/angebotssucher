@@ -464,3 +464,23 @@ export const angebotDatei = sqliteTable(
 	},
 	(t) => [primaryKey({ columns: [t.angebotId, t.dateiId] })]
 );
+
+/** Termine je Firma im Projekt (Besichtigung, Telefonat …); Zeit als lokale Zeit `YYYY-MM-DDTHH:mm`. */
+export const termin = sqliteTable(
+	'termin',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		projektFirmaId: integer('projekt_firma_id')
+			.notNull()
+			.references(() => projektFirma.id, { onDelete: 'cascade' }),
+		art: text('art', { enum: ['besichtigung', 'telefonat', 'vor_ort', 'sonstiges'] })
+			.notNull()
+			.default('sonstiges'),
+		beginn: text('beginn').notNull(),
+		dauerMinuten: integer('dauer_minuten'),
+		ort: text('ort'),
+		notiz: text('notiz'),
+		erstelltAm: text('erstellt_am').notNull().default(jetzt)
+	},
+	(t) => [index('termin_pf_idx').on(t.projektFirmaId), index('termin_beginn_idx').on(t.beginn)]
+);

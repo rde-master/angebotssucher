@@ -53,3 +53,14 @@ export const angebotSchema = z.object({
 	datum: f.optionalDatum(),
 	statusSetzen: f.checkbox()
 });
+
+export const terminSchema = z.object({
+	art: z.enum(['besichtigung', 'telefonat', 'vor_ort', 'sonstiges']),
+	beginn: f
+		.optionalDatumZeit()
+		.refine((v) => v !== null, 'Datum und Uhrzeit sind erforderlich')
+		.transform((v) => (v ?? '').slice(0, 16)),
+	dauerMinuten: f.optionalInt(),
+	ort: f.optionalText(300),
+	notiz: f.optionalText(2000)
+});

@@ -241,6 +241,7 @@
 			</p>
 			<AngebotFelder
 				werte={{ bezeichnung: ohneEndung(angebotFuer.name), datum: m.datum.slice(0, 10) }}
+				kriterien={data.kriterien}
 				fehler={form && 'fehler' in form && typeof form.fehler === 'object' ? form.fehler : {}}
 			/>
 			<div class="row">

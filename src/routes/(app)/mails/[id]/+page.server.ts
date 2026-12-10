@@ -3,7 +3,11 @@ import { feld, leseFormular } from '#lib/server/form.js';
 import { mailIgnorieren, mailZuordnen, zuordnungsVorschlag } from '#lib/server/mail/empfang.js';
 import { ladeNotizen, notizAktionen } from '#lib/server/notiz-aktionen.js';
 import { angebotSchema } from '#lib/server/schemas.js';
-import { angebotAnlegen, angeboteDerFirma } from '#lib/server/services/angebote.js';
+import {
+	angebotAnlegen,
+	angeboteDerFirma,
+	kriterienAusFormular
+} from '#lib/server/services/angebote.js';
 import { getEinstellung } from '#lib/server/services/einstellungen.js';
 import {
 	mailGelesen,
@@ -35,6 +39,7 @@ export const load: PageServerLoad = ({ params }) => {
 		angeboteDateiIds: angebote.flatMap((a) => a.dateien.map((d) => d.id)),
 		notizen: ladeNotizen({ mailId: m.id }),
 		externeBilder: getEinstellung('mail.externeBilderErlauben'),
+		kriterien: getEinstellung('angebot.kriterien'),
 		ziele: m.richtung === 'ein' ? zuordnungsZiele() : [],
 		vorschlag: m.richtung === 'ein' && !pf ? zuordnungsVorschlag(m) : null
 	};
@@ -65,7 +70,8 @@ export const actions: Actions = {
 				nettoCent: d.netto,
 				mwstCent: d.mwst,
 				gueltigBis: d.gueltigBis,
-				datum: d.datum ?? m.datum.slice(0, 10)
+				datum: d.datum ?? m.datum.slice(0, 10),
+				kriterien: kriterienAusFormular(form.fd)
 			},
 			{ dateiIds: [dateiId], mailId: m.id, statusSetzen: d.statusSetzen }
 		);

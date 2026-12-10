@@ -6,7 +6,7 @@
 	import Notizen from '#lib/components/Notizen.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import Timeline from '#lib/components/Timeline.svelte';
-	import { datum, sterne } from '#lib/format.js';
+	import { datum, euro, sterne } from '#lib/format.js';
 	import { kontaktName } from '#lib/kontakt.js';
 	import type { PageProps } from './$types';
 
@@ -170,8 +170,8 @@
 			{/if}
 		</section>
 
-		<section class="card">
-			<h2>Projekte</h2>
+		<section class="card" aria-labelledby="projekte-titel">
+			<h2 id="projekte-titel">Projekte</h2>
 			{#if data.projekte.length === 0}
 				<p class="muted">Diese Firma ist noch in keinem Projekt.</p>
 			{:else}
@@ -187,6 +187,7 @@
 									</div>{/if}
 							</div>
 							<div class="row">
+								{#if p.bruttoCent !== null}<span class="preis">{euro(p.bruttoCent)}</span>{/if}
 								<StatusBadge name={p.statusName} farbe={p.statusFarbe} />
 							</div>
 						</li>
@@ -291,6 +292,10 @@
 </Modal>
 
 <style>
+	.preis {
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
 	.daten {
 		display: grid;
 		grid-template-columns: max-content 1fr;

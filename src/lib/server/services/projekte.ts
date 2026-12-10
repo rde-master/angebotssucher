@@ -254,6 +254,14 @@ export function projektFirmen(projektId: number): ProjektFirmaZeile[] {
 		.all();
 }
 
+/** Firmen in allen aktiven Projekten (für Startseite, Hinweise, Kalender). */
+export function aktiveProjektFirmen(): ProjektFirmaZeile[] {
+	return projektFirmaAbfrage()
+		.where(eq(projekt.status, 'aktiv'))
+		.orderBy(asc(projekt.titel), asc(sql`lower(${firma.name})`))
+		.all();
+}
+
 export function projektFirmaHolen(id: number): ProjektFirmaZeile | null {
 	return projektFirmaAbfrage().where(eq(projektFirma.id, id)).get() ?? null;
 }

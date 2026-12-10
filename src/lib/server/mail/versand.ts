@@ -11,7 +11,7 @@ import { getEinstellung } from '../services/einstellungen';
 import { protokolliereFehler } from '../services/protokoll';
 import { projektFirmaHolen, rueckfrageSetzen, statusAutomatik } from '../services/projekte';
 import { baueMail, neueMessageId, type Anhang } from './aufbau';
-import { bereinigeEditorHtml } from './html';
+import { bereinigeEditorHtml, htmlZuText } from './html';
 import { platzhalterWerte } from './werte';
 import {
 	gesendetOrdnerErmitteln,
@@ -102,6 +102,7 @@ export function inWarteschlange(auftraege: VersandAuftrag[]): string {
 					an: a.an,
 					betreff: a.betreff,
 					html: a.html,
+					text: htmlZuText(a.html),
 					art: a.art,
 					versandStatus: 'warteschlange',
 					versandGruppe: gruppe,

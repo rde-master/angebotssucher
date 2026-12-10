@@ -3,6 +3,7 @@ import { getDb } from '../db/instance';
 import { angebot, angebotDatei, datei } from '../db/schema';
 import { euro } from '#lib/format.js';
 import { protokolliere, type Quelle } from './aktivitaet';
+import { getEinstellung, setEinstellung, type Kriterium, type KriteriumTyp } from './einstellungen';
 import { projektFirmaHolen, statusAutomatik } from './projekte';
 
 export type Angebot = typeof angebot.$inferSelect;
@@ -166,4 +167,75 @@ export function angebotLoeschen(id: number) {
 
 export function angebotDateiHinzufuegen(angebotId: number, dateiId: string) {
 	getDb().insert(angebotDatei).values({ angebotId, dateiId }).onConflictDoNothing().run();
+}
+
+/** Liest die weiteren Kriterien (Felder `k_<schlüssel>`) aus einem Formular. */
+export function kriterienAusFormular(fd: FormData): Record<string, string | number | null> {
+	const ergebnis: Record<string, string | number | null> = {};
+	for (const k of getEinstellung('angebot.kriterien')) {
+		const roh = fd.get(`k_${k.schluessel}`);
+		const v = typeof roh === 'string' ? roh.trim() : '';
+		if (!v) continue;
+		if (k.typ === 'zahl') {
+			const n = Number(v.replace(',', '.'));
+			if (Number.isFinite(n)) ergebnis[k.schluessel] = n;
+		} else if (k.typ === 'bewertung') {
+			const n = Number(v);
+			if (Number.isInteger(n) && n >= 1 && n <= 5) ergebnis[k.schluessel] = n;
+		} else if (k.typ === 'datum') {
+			if (/^\d{4}-\d{2}-\d{2}$/.test(v)) ergebnis[k.schluessel] = v;
+		} else {
+			ergebnis[k.schluessel] = v.slice(0, 500);
+		}
+	}
+	return ergebnis;
+}
+
+export const KRITERIUM_TYPEN: { typ: KriteriumTyp; label: string }[] = [
+	{ typ: 'text', label: 'Text' },
+	{ typ: 'zahl', label: 'Zahl' },
+	{ typ: 'datum', label: 'Datum' },
+	{ typ: 'bewertung', label: 'Bewertung (1–5 Sterne)' }
+];
+
+/** Leitet aus einem Namen einen stabilen Schlüssel ab (a–z, 0–9, _). */
+export function kriteriumSchluessel(name: string, vergeben: Set<string>): string {
+	const basis =
+		name
+			.toLowerCase()
+			.replaceAll('ä', 'ae')
+			.replaceAll('ö', 'oe')
+			.replaceAll('ü', 'ue')
+			.replaceAll('ß', 'ss')
+			.normalize('NFKD')
+			.replace(/[^a-z0-9]+/g, '_')
+			.replace(/^_+|_+$/g, '')
+			.slice(0, 30) || 'kriterium';
+	let s = basis;
+	for (let i = 2; vergeben.has(s); i++) s = `${basis}_${i}`;
+	return s;
+}
+
+/**
+ * Speichert die Kriterienliste in der übergebenen Reihenfolge. Bestehende Schlüssel bleiben
+ * erhalten (damit gespeicherte Werte an den Angeboten passen), neue werden aus dem Namen erzeugt.
+ */
+export function kriterienSpeichern(
+	liste: { schluessel?: string | null; name: string; typ: KriteriumTyp }[]
+): Kriterium[] {
+	const bekannt = new Set(getEinstellung('angebot.kriterien').map((k) => k.schluessel));
+	const vergeben = new Set<string>();
+	const ergebnis: Kriterium[] = [];
+	for (const k of liste) {
+		const name = k.name.trim().slice(0, 60);
+		if (!name) continue;
+		const schluessel =
+			k.schluessel && bekannt.has(k.schluessel) && !vergeben.has(k.schluessel)
+				? k.schluessel
+				: kriteriumSchluessel(name, new Set([...vergeben, ...bekannt]));
+		vergeben.add(schluessel);
+		ergebnis.push({ schluessel, name, typ: k.typ });
+	}
+	setEinstellung('angebot.kriterien', ergebnis.slice(0, 20));
+	return ergebnis.slice(0, 20);
 }

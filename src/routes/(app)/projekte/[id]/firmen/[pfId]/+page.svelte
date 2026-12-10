@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import AngebotFelder from '#lib/components/AngebotFelder.svelte';
+	import Modal from '#lib/components/Modal.svelte';
 	import Notizen from '#lib/components/Notizen.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import Timeline from '#lib/components/Timeline.svelte';
@@ -13,6 +15,35 @@
 	let letzteAusgehende = $derived(
 		[...data.verlauf].reverse().find((m) => m.richtung === 'aus' && m.versandStatus === 'gesendet')
 	);
+	type AngebotT = (typeof data.angebote)[number];
+	type TerminT = (typeof data.termine)[number];
+	type KriteriumT = (typeof data.kriterien)[number];
+	let angebotModal = $state(false);
+	let angebotAktuell = $state<AngebotT | null>(null);
+	let terminModal = $state(false);
+	let terminAktuell = $state<TerminT | null>(null);
+
+	function angebotOeffnen(a: AngebotT | null) {
+		angebotAktuell = a;
+		angebotModal = true;
+	}
+	function terminOeffnen(t: TerminT | null) {
+		terminAktuell = t;
+		terminModal = true;
+	}
+	const artLabel = (art: string) => data.terminArten.find((a) => a.wert === art)?.label ?? art;
+	function kriteriumText(k: KriteriumT, v: string | number | null | undefined): string {
+		if (v === null || v === undefined || v === '') return '–';
+		if (k.typ === 'bewertung') return sterne(Number(v));
+		if (k.typ === 'datum') return datum(String(v));
+		return String(v);
+	}
+	let formFehler = $derived(
+		form && 'fehler' in form && typeof form.fehler === 'object' && form.fehler
+			? (form.fehler as Record<string, string>)
+			: {}
+	);
+
 	const ART: Record<string, string> = {
 		anfrage: 'Anfrage',
 		nachfassen: 'Nachfassen',
@@ -60,7 +91,7 @@
 		Die Antwort wurde in die Warteschlange gelegt und wird gleich gesendet.
 	</div>
 {/if}
-{#if form && 'fehler' in form && form.fehler}
+{#if form && 'fehler' in form && typeof form.fehler === 'string'}
 	<div class="alert alert-danger" role="alert" style="margin-bottom: 1rem">{form.fehler}</div>
 {/if}
 {#if form && 'erneutOk' in form}
@@ -171,7 +202,12 @@
 		</section>
 
 		<section class="card">
-			<h2>Angebote</h2>
+			<div class="row-between">
+				<h2>Angebote</h2>
+				<button class="btn btn-sm" type="button" onclick={() => angebotOeffnen(null)}>
+					+ Angebot
+				</button>
+			</div>
 			{#if data.angebote.length === 0}
 				<p class="small muted" style="margin: 0">
 					Noch kein Angebot. Im Mailverlauf lässt sich ein Anhang per „Als Angebot markieren“
@@ -186,8 +222,14 @@
 									<strong>{euro(a.bruttoCent)}</strong>
 									<span class="muted">brutto · {a.bezeichnung}</span>
 									{#if a.aktuell}<span class="badge badge-primary">aktuell</span>{/if}
+									{#if a.gueltigBis && a.gueltigBis < h}<span class="badge badge-danger">
+											abgelaufen
+										</span>{/if}
 								</div>
 								<div class="row">
+									<button type="button" class="link-btn small" onclick={() => angebotOeffnen(a)}>
+										Bearbeiten
+									</button>
 									{#if !a.aktuell}
 										<form method="POST" action="?/angebotAktuell" use:enhance>
 											<input type="hidden" name="angebotId" value={a.id} />
@@ -213,11 +255,63 @@
 								{#if a.gueltigBis}· gültig bis {datum(a.gueltigBis)}{/if}
 								{#if a.nettoCent !== null}· netto {euro(a.nettoCent)}{/if}
 							</div>
+							{#if data.kriterien.some((k) => a.kriterien[k.schluessel] != null)}
+								<dl class="kriterien small">
+									{#each data.kriterien.filter((k) => a.kriterien[k.schluessel] != null) as k (k.schluessel)}
+										<dt>{k.name}</dt>
+										<dd>{kriteriumText(k, a.kriterien[k.schluessel])}</dd>
+									{/each}
+								</dl>
+							{/if}
 							{#each a.dateien as d (d.id)}
 								<a class="small" href="/dateien/{d.id}" target="_blank" rel="noopener">
 									📄 {d.name}
 								</a>
 							{/each}
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</section>
+
+		<section class="card">
+			<div class="row-between">
+				<h2>Termine</h2>
+				<button class="btn btn-sm" type="button" onclick={() => terminOeffnen(null)}>
+					+ Termin
+				</button>
+			</div>
+			{#if data.termine.length === 0}
+				<p class="small muted" style="margin: 0">Keine Termine.</p>
+			{:else}
+				<ul class="list">
+					{#each data.termine as t (t.id)}
+						<li class:alt={t.beginn.slice(0, 10) < h}>
+							<div class="row-between">
+								<div>
+									<strong>{datumZeit(t.beginn)}</strong>
+									<span class="badge">{artLabel(t.art)}</span>
+								</div>
+								<div class="row">
+									<button type="button" class="link-btn small" onclick={() => terminOeffnen(t)}>
+										Bearbeiten
+									</button>
+									<form method="POST" action="?/terminLoeschen" use:enhance>
+										<input type="hidden" name="terminId" value={t.id} />
+										<button
+											class="link-btn small danger"
+											onclick={(e) => {
+												if (!confirm('Termin löschen?')) e.preventDefault();
+											}}
+										>
+											Löschen
+										</button>
+									</form>
+								</div>
+							</div>
+							{#if t.ort || t.notiz}<div class="small muted">
+									{[t.ort, t.notiz].filter(Boolean).join(' · ')}
+								</div>{/if}
 						</li>
 					{/each}
 				</ul>
@@ -347,7 +441,129 @@
 	</div>
 </div>
 
+<Modal
+	bind:offen={angebotModal}
+	titel={angebotAktuell ? 'Angebot bearbeiten' : 'Angebot erfassen'}
+	breit
+>
+	{#key angebotAktuell}
+		<form
+			method="POST"
+			action="?/angebotSpeichern"
+			enctype="multipart/form-data"
+			class="stack"
+			use:enhance={() =>
+				async ({ result, update }) => {
+					await update({ reset: false });
+					if (result.type === 'success') angebotModal = false;
+				}}
+		>
+			{#if angebotAktuell}<input type="hidden" name="angebotId" value={angebotAktuell.id} />{/if}
+			<AngebotFelder
+				werte={angebotAktuell ?? { datum: h }}
+				fehler={formFehler}
+				kriterien={data.kriterien}
+				mitStatus={!angebotAktuell}
+				id="angebot-{angebotAktuell?.id ?? 'neu'}"
+			/>
+			<div class="field">
+				<label for="angebot-datei">
+					Angebots-PDF hinzufügen <span class="hint">optional</span>
+				</label>
+				<input
+					id="angebot-datei"
+					name="datei"
+					type="file"
+					accept=".pdf,image/*,.doc,.docx,.xls,.xlsx"
+				/>
+			</div>
+			<div class="row">
+				<button class="btn btn-primary">Speichern</button>
+				<button type="button" class="btn" onclick={() => (angebotModal = false)}>Abbrechen</button>
+			</div>
+		</form>
+	{/key}
+</Modal>
+
+<Modal bind:offen={terminModal} titel={terminAktuell ? 'Termin bearbeiten' : 'Termin anlegen'}>
+	{#key terminAktuell}
+		<form
+			method="POST"
+			action="?/terminSpeichern"
+			class="stack"
+			use:enhance={() =>
+				async ({ result, update }) => {
+					await update({ reset: false });
+					if (result.type === 'success') terminModal = false;
+				}}
+		>
+			{#if terminAktuell}<input type="hidden" name="terminId" value={terminAktuell.id} />{/if}
+			<div class="grid-2">
+				<div class="field">
+					<label for="termin-art">Art</label>
+					<select id="termin-art" name="art" value={terminAktuell?.art ?? 'besichtigung'}>
+						{#each data.terminArten as a (a.wert)}<option value={a.wert}>{a.label}</option>{/each}
+					</select>
+				</div>
+				<div class="field">
+					<label for="termin-beginn">Datum und Uhrzeit</label>
+					<input
+						id="termin-beginn"
+						name="beginn"
+						type="datetime-local"
+						required
+						value={terminAktuell?.beginn ?? ''}
+						aria-invalid={!!formFehler.beginn}
+					/>
+					{#if formFehler.beginn}<span class="error">{formFehler.beginn}</span>{/if}
+				</div>
+			</div>
+			<div class="grid-2">
+				<div class="field">
+					<label for="termin-dauer">Dauer (Minuten) <span class="hint">optional</span></label>
+					<input
+						id="termin-dauer"
+						name="dauerMinuten"
+						type="number"
+						min="5"
+						step="5"
+						value={terminAktuell?.dauerMinuten ?? ''}
+					/>
+				</div>
+				<div class="field">
+					<label for="termin-ort">Ort</label>
+					<input
+						id="termin-ort"
+						name="ort"
+						value={terminAktuell?.ort ?? data.projekt.adresse ?? ''}
+					/>
+				</div>
+			</div>
+			<div class="field">
+				<label for="termin-notiz">Notiz</label>
+				<textarea id="termin-notiz" name="notiz" rows="2">{terminAktuell?.notiz ?? ''}</textarea>
+			</div>
+			<div class="row">
+				<button class="btn btn-primary">Speichern</button>
+				<button type="button" class="btn" onclick={() => (terminModal = false)}>Abbrechen</button>
+			</div>
+		</form>
+	{/key}
+</Modal>
+
 <style>
+	.kriterien {
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		gap: 0.1rem 0.75rem;
+		margin: 0.3rem 0 0;
+	}
+	.kriterien dt {
+		color: var(--text-muted);
+	}
+	.kriterien dd {
+		margin: 0;
+	}
 	.verlauf {
 		list-style: none;
 		margin: 0;
