@@ -4,7 +4,11 @@
 
 	let { children }: LayoutProps = $props();
 
-	const bereiche = [{ href: '/einstellungen/konto', label: 'Konto & Anmeldung' }];
+	const bereiche = [
+		{ href: '/einstellungen/gewerke', label: 'Gewerke' },
+		{ href: '/einstellungen/status', label: 'Status' },
+		{ href: '/einstellungen/konto', label: 'Konto & Anmeldung' }
+	];
 </script>
 
 <div class="page-header"><h1>Einstellungen</h1></div>

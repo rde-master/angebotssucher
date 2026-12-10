@@ -10,6 +10,8 @@
 
 	const navigation = [
 		{ href: '/', label: 'Start' },
+		{ href: '/projekte', label: 'Projekte' },
+		{ href: '/firmen', label: 'Firmen' },
 		{ href: '/einstellungen', label: 'Einstellungen' }
 	];
 
