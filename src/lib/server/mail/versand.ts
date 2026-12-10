@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { and, asc, eq, inArray, isNull, lte, or, sql } from 'drizzle-orm';
 import { ersetzeHtml, ersetzeText, type PlatzhalterWerte } from '#lib/platzhalter.js';
 import { getDb } from '../db/instance';
-import { datei, mail, mailAnhang, projekt, projektFirma } from '../db/schema';
+import { datei, kontakt, mail, mailAnhang, projekt, projektFirma } from '../db/schema';
 import { log } from '../log';
 import { protokolliere } from '../services/aktivitaet';
 import { dateiHolen, dateiLesen } from '../services/dateien';
@@ -12,6 +12,7 @@ import { protokolliereFehler } from '../services/protokoll';
 import { projektFirmaHolen, rueckfrageSetzen, statusAutomatik } from '../services/projekte';
 import { baueMail, neueMessageId, type Anhang } from './aufbau';
 import { bereinigeEditorHtml } from './html';
+import { platzhalterWerte } from './werte';
 import {
 	gesendetOrdnerErmitteln,
 	mailKonto,
@@ -175,6 +176,92 @@ export function versandAbbrechen(mailId: number) {
 		.delete(mail)
 		.where(and(eq(mail.id, mailId), inArray(mail.versandStatus, ['warteschlange', 'fehler'])))
 		.run();
+}
+
+/** Kontakt der Firma mit dieser Adresse (für die Anrede in Antworten). */
+export function kontaktZuAdresse(firmaId: number | null, adresse: string): number | null {
+	if (!firmaId || !adresse) return null;
+	return (
+		getDb()
+			.select({ id: kontakt.id })
+			.from(kontakt)
+			.where(and(eq(kontakt.firmaId, firmaId), eq(kontakt.email, adresse.toLowerCase())))
+			.get()?.id ?? null
+	);
+}
+
+/**
+ * Antwort auf eine Mail einer Firma (Platzhalter werden ersetzt): setzt In-Reply-To/References, damit die Antwort im
+ * Mailprogramm der Firma im selben Gesprächsverlauf erscheint. Entfernt „Rückfrage offen“.
+ */
+export function antwortSenden(e: {
+	mailId: number;
+	an: string[];
+	betreff: string;
+	html: string;
+	anhangIds: string[];
+	signatur: boolean;
+}): string {
+	const orig = getDb().select().from(mail).where(eq(mail.id, e.mailId)).get();
+	if (!orig) throw new Error('Die ursprüngliche Mail wurde nicht gefunden.');
+	if (!orig.projektFirmaId) {
+		throw new Error('Bitte die Mail zuerst einer Firma im Projekt zuordnen.');
+	}
+	const referenzen = [...new Set([...(orig.referenzen ?? '').split(/\s+/), orig.messageId])]
+		.filter(Boolean)
+		.join(' ');
+	const p = personalisieren(
+		e.betreff,
+		mitSignatur(e.html, e.signatur),
+		platzhalterWerte(orig.projektFirmaId, kontaktZuAdresse(orig.firmaId, orig.von))
+	);
+	return inWarteschlange([
+		{
+			projektFirmaId: orig.projektFirmaId,
+			an: e.an,
+			betreff: p.betreff,
+			html: p.html,
+			anhangIds: e.anhangIds,
+			art: 'antwort',
+			inReplyTo: orig.messageId,
+			referenzen
+		}
+	]);
+}
+
+/**
+ * Sendet eine (unzustellbare) Mail erneut an eine andere Adresse – gleicher Inhalt, gleiche Anhänge.
+ * Die Markierung „Unzustellbar“ der Firma im Projekt wird entfernt.
+ */
+export function erneutAnAdresse(mailId: number, an: string[]): string {
+	const db = getDb();
+	const orig = db.select().from(mail).where(eq(mail.id, mailId)).get();
+	if (!orig || orig.richtung !== 'aus' || !orig.projektFirmaId) {
+		throw new Error('Die ursprüngliche Mail wurde nicht gefunden.');
+	}
+	const anhangIds = db
+		.select({ id: mailAnhang.dateiId })
+		.from(mailAnhang)
+		.where(eq(mailAnhang.mailId, mailId))
+		.all()
+		.map((a) => a.id);
+	const gruppe = inWarteschlange([
+		{
+			projektFirmaId: orig.projektFirmaId,
+			an,
+			betreff: orig.betreff,
+			html: orig.html ?? '',
+			anhangIds,
+			art: orig.art ?? 'sonstiges',
+			inReplyTo: orig.inReplyTo,
+			referenzen: orig.referenzen
+		}
+	]);
+	db.update(projektFirma)
+		.set({ unzustellbar: null })
+		.where(eq(projektFirma.id, orig.projektFirmaId))
+		.run();
+	return gruppe;
 }
 
 let laeuft = false;

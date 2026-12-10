@@ -12,6 +12,7 @@ import {
 import { ampel, dienstStatus, meldeErfolg, meldeFehler } from '#lib/server/services/dienste.js';
 import { getEinstellung, setEinstellung } from '#lib/server/services/einstellungen.js';
 import { protokolliereFehler } from '#lib/server/services/protokoll.js';
+import { abrufen } from '#lib/server/mail/empfang.js';
 import type { Actions, PageServerLoad } from './$types';
 
 const sicherheit = z.enum(['ssl', 'starttls', 'keine']);
@@ -52,6 +53,7 @@ export const load: PageServerLoad = () => {
 		versandPauseSekunden: getEinstellung('mail.versandPauseSekunden'),
 		maxAnhangMB: getEinstellung('mail.maxAnhangMB'),
 		externeBilder: getEinstellung('mail.externeBilderErlauben'),
+		letzterAbruf: getEinstellung('mail.letzterAbruf'),
 		status: {
 			imap: { ...dienstStatus('imap'), ampel: ampel(dienstStatus('imap'), imapKonfiguriert(k)) },
 			smtp: { ...dienstStatus('smtp'), ampel: ampel(dienstStatus('smtp'), smtpKonfiguriert(k)) }
@@ -99,6 +101,33 @@ export const actions: Actions = {
 			meldeFehler('smtp', (e as Error).message);
 			protokolliereFehler('smtp', 'Verbindungstest SMTP fehlgeschlagen', e);
 			return fail(400, { test: { dienst: 'smtp', ok: false, meldung: (e as Error).message } });
+		}
+	},
+	abrufen: async () => {
+		try {
+			const r = await abrufen();
+			if (r.uebersprungen) {
+				return fail(400, {
+					test: { dienst: 'imap', ok: false, meldung: 'Das Postfach ist noch nicht eingerichtet.' }
+				});
+			}
+			return {
+				test: {
+					dienst: 'imap',
+					ok: true,
+					meldung: r.neu
+						? `${r.neu} neue Mail(s) übernommen${r.offen ? `, ${r.offen} im Eingang zum Zuordnen` : ''}.`
+						: 'Abruf erfolgreich, keine neuen Mails.'
+				}
+			};
+		} catch (e) {
+			return fail(400, {
+				test: {
+					dienst: 'imap',
+					ok: false,
+					meldung: `Abruf fehlgeschlagen: ${(e as Error).message}`
+				}
+			});
 		}
 	},
 	imapTesten: async () => {

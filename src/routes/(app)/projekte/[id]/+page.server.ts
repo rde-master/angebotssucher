@@ -13,6 +13,7 @@ import {
 } from '#lib/server/services/aufgaben.js';
 import { dateiAusUpload } from '#lib/server/services/dateien.js';
 import { firmenListe } from '#lib/server/services/firmen.js';
+import { ungeleseneJeFirma } from '#lib/server/services/mails.js';
 import {
 	firmaEntfernen,
 	firmaHinzufuegen,
@@ -34,10 +35,11 @@ import type { Actions, PageServerLoad } from './$types';
 export const load: PageServerLoad = ({ params }) => {
 	const projektId = projektIdAus(params);
 	const projekt = projektHolen(projektId)!;
+	const ungelesen = ungeleseneJeFirma(projektId);
 	return {
 		projekt,
 		beschreibungHtml: projekt.beschreibung ? renderMarkdown(projekt.beschreibung) : '',
-		firmen: projektFirmen(projektId),
+		firmen: projektFirmen(projektId).map((pf) => ({ ...pf, neueMails: ungelesen.get(pf.id) ?? 0 })),
 		status: statusListe(),
 		gewerke: gewerkeListe(),
 		budgets: projektBudgets(projektId),

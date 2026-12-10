@@ -2,6 +2,8 @@ import { getEinstellung, setEinstellung } from '#lib/server/services/einstellung
 import { ampel, dienstStatus } from '#lib/server/services/dienste.js';
 import { imapKonfiguriert, mailKonto, smtpKonfiguriert } from '#lib/server/mail/konto.js';
 import { entwuerfe } from '#lib/server/services/entwuerfe.js';
+import { anzahlEingang } from '#lib/server/services/mails.js';
+import { datumZeit } from '#lib/format.js';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = ({ locals }) => {
@@ -11,12 +13,19 @@ export const load: LayoutServerLoad = ({ locals }) => {
 	else if (gesehen !== __APP_VERSION__) neueVersion = __APP_VERSION__;
 
 	const k = mailKonto();
+	const imap = dienstStatus('imap');
+	// Deutlicher Hinweis, wenn der Abruf länger als 3 Intervalle fehlschlägt
+	const imapStoerung =
+		imapKonfiguriert(k) && imap.fehlversuche > 3 && imap.fehlerSeit
+			? { seit: datumZeit(imap.fehlerSeit), meldung: imap.fehlermeldung ?? '' }
+			: null;
 	return {
+		imapStoerung,
 		dienste: {
 			imap: ampel(dienstStatus('imap'), imapKonfiguriert(k)),
 			smtp: ampel(dienstStatus('smtp'), smtpKonfiguriert(k))
 		},
-		anzahl: { entwuerfe: entwuerfe().length },
+		anzahl: { entwuerfe: entwuerfe().length, eingang: anzahlEingang() },
 		benutzer: locals.benutzer!,
 		theme: locals.theme,
 		neueVersion

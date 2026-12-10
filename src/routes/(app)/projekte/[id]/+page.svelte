@@ -214,6 +214,12 @@
 								<td class="nowrap">{datum(f.angefragtAm)}</td>
 								<td>
 									<div class="row" style="gap: 0.25rem">
+										{#if f.neueMails}<a
+												class="badge badge-primary"
+												href="/projekte/{p.id}/firmen/{f.id}"
+											>
+												✉ {f.neueMails} neu
+											</a>{/if}
 										{#if f.unzustellbar}<span class="badge badge-danger">Unzustellbar</span>{/if}
 										{#if f.rueckfrageOffen}<span class="badge badge-warning">
 												Rückfrage offen
@@ -242,6 +248,7 @@
 							<a class="kachel" href="/projekte/{p.id}/firmen/{f.id}">
 								<strong>{f.firmaName}</strong>
 								{#if f.gewerkName}<span class="small muted">{f.gewerkName}</span>{/if}
+								{#if f.neueMails}<span class="badge badge-primary">✉ {f.neueMails} neu</span>{/if}
 								{#if f.unzustellbar}<span class="badge badge-danger">Unzustellbar</span>{/if}
 								{#if f.rueckfrageOffen}<span class="badge badge-warning">Rückfrage</span>{/if}
 							</a>

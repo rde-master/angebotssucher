@@ -3,13 +3,24 @@
 	import Notizen from '#lib/components/Notizen.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
 	import Timeline from '#lib/components/Timeline.svelte';
-	import { datum, datumZeit, heute, sterne } from '#lib/format.js';
+	import { dateigroesse, datum, datumZeit, euro, heute, sterne } from '#lib/format.js';
 	import { kontaktName } from '#lib/kontakt.js';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 	const pf = $derived(data.pf);
 	const h = heute();
+	let letzteAusgehende = $derived(
+		[...data.verlauf].reverse().find((m) => m.richtung === 'aus' && m.versandStatus === 'gesendet')
+	);
+	const ART: Record<string, string> = {
+		anfrage: 'Anfrage',
+		nachfassen: 'Nachfassen',
+		absage: 'Absage',
+		auftrag: 'Auftrag',
+		antwort: 'Antwort',
+		sonstiges: 'Mail'
+	};
 </script>
 
 <svelte:head><title>{pf.firmaName} – {data.projekt.titel}</title></svelte:head>
@@ -27,20 +38,74 @@
 			<a class="small" href="/firmen/{pf.firmaId}">Firmendaten</a>
 		</div>
 	</div>
+	<div class="row">
+		{#if pf.angefragtAm}
+			<a class="btn" href="/projekte/{pf.projektId}/versand?firmen={pf.id}&typ=nachfassen">
+				Nachfassen
+			</a>
+		{/if}
+		<a
+			class="btn btn-primary"
+			href="/projekte/{pf.projektId}/versand?firmen={pf.id}&typ={pf.angefragtAm
+				? 'sonstiges'
+				: 'anfrage'}"
+		>
+			Mail schreiben
+		</a>
+	</div>
 </div>
 
+{#if data.gesendet}
+	<div class="alert alert-success" role="status" style="margin-bottom: 1rem">
+		Die Antwort wurde in die Warteschlange gelegt und wird gleich gesendet.
+	</div>
+{/if}
+{#if form && 'fehler' in form && form.fehler}
+	<div class="alert alert-danger" role="alert" style="margin-bottom: 1rem">{form.fehler}</div>
+{/if}
+{#if form && 'erneutOk' in form}
+	<div class="alert alert-success" role="status" style="margin-bottom: 1rem">
+		Die Mail wird erneut gesendet.
+	</div>
+{/if}
+
 {#if pf.unzustellbar}
-	<div class="alert alert-danger" style="margin-bottom: 1rem">
-		<strong>Unzustellbar:</strong>
-		{pf.unzustellbar.grund}
-		{#if pf.unzustellbar.adresse}(Adresse: {pf.unzustellbar.adresse}){/if} · {datumZeit(
-			pf.unzustellbar.am
-		)}
+	<div class="alert alert-danger stack-sm" style="margin-bottom: 1rem">
+		<div>
+			<strong>Unzustellbar:</strong>
+			{pf.unzustellbar.grund}
+			{#if pf.unzustellbar.adresse}(Adresse: {pf.unzustellbar.adresse}){/if} · {datumZeit(
+				pf.unzustellbar.am
+			)}
+		</div>
+		{#if letzteAusgehende}
+			<form method="POST" action="?/erneutSenden" use:enhance class="row">
+				<input type="hidden" name="mailId" value={letzteAusgehende.id} />
+				<label for="erneut-an" class="small">„{letzteAusgehende.betreff}“ erneut senden an</label>
+				<input
+					id="erneut-an"
+					name="an"
+					value={pf.hauptkontaktEmail ?? ''}
+					style="max-width: 18rem"
+					required
+				/>
+				<button class="btn btn-sm">Erneut senden</button>
+			</form>
+			<p class="small" style="margin: 0">
+				Tipp: Erst die Adresse beim <a href="/firmen/{pf.firmaId}">Kontakt</a> korrigieren.
+			</p>
+		{/if}
+		<form method="POST" action="?/unzustellbarEntfernen" use:enhance>
+			<button class="link-btn small">Markierung entfernen</button>
+		</form>
 	</div>
 {/if}
 {#if pf.rueckfrageOffen}
 	<div class="alert alert-warning row-between" style="margin-bottom: 1rem">
-		<span><strong>Rückfrage offen:</strong> Die Firma wartet auf eine Antwort.</span>
+		<span>
+			<strong>Rückfrage offen:</strong> Die Firma wartet auf eine Antwort.
+			{#if pf.rueckfrageMailId}<a href="/mails/{pf.rueckfrageMailId}">Zur Mail</a>{/if}
+		</span>
 		<form method="POST" action="?/rueckfrage" use:enhance>
 			<input type="hidden" name="offen" value="0" />
 			<button class="btn btn-sm">Als erledigt markieren</button>
@@ -106,6 +171,60 @@
 		</section>
 
 		<section class="card">
+			<h2>Angebote</h2>
+			{#if data.angebote.length === 0}
+				<p class="small muted" style="margin: 0">
+					Noch kein Angebot. Im Mailverlauf lässt sich ein Anhang per „Als Angebot markieren“
+					übernehmen.
+				</p>
+			{:else}
+				<ul class="list">
+					{#each data.angebote as a (a.id)}
+						<li class:alt={!a.aktuell}>
+							<div class="row-between">
+								<div>
+									<strong>{euro(a.bruttoCent)}</strong>
+									<span class="muted">brutto · {a.bezeichnung}</span>
+									{#if a.aktuell}<span class="badge badge-primary">aktuell</span>{/if}
+								</div>
+								<div class="row">
+									{#if !a.aktuell}
+										<form method="POST" action="?/angebotAktuell" use:enhance>
+											<input type="hidden" name="angebotId" value={a.id} />
+											<button class="link-btn small">Als aktuell markieren</button>
+										</form>
+									{/if}
+									<form method="POST" action="?/angebotLoeschen" use:enhance>
+										<input type="hidden" name="angebotId" value={a.id} />
+										<button
+											class="link-btn small danger"
+											onclick={(e) => {
+												if (!confirm('Angebot löschen? Die Datei bleibt in der Mail erhalten.'))
+													e.preventDefault();
+											}}
+										>
+											Löschen
+										</button>
+									</form>
+								</div>
+							</div>
+							<div class="small muted">
+								{#if a.datum}vom {datum(a.datum)}{/if}
+								{#if a.gueltigBis}· gültig bis {datum(a.gueltigBis)}{/if}
+								{#if a.nettoCent !== null}· netto {euro(a.nettoCent)}{/if}
+							</div>
+							{#each a.dateien as d (d.id)}
+								<a class="small" href="/dateien/{d.id}" target="_blank" rel="noopener">
+									📄 {d.name}
+								</a>
+							{/each}
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</section>
+
+		<section class="card">
 			<h2>Ansprechpartner</h2>
 			{#if data.kontakte.length === 0}
 				<p class="muted">
@@ -148,7 +267,67 @@
 
 	<div class="stack">
 		<section class="card">
-			<h2>Verlauf</h2>
+			<h2>Mailverlauf</h2>
+			{#if data.verlauf.length === 0}
+				<p class="small muted" style="margin: 0">Noch keine Mails.</p>
+			{:else}
+				<ol class="verlauf">
+					{#each data.verlauf as m (m.id)}
+						<li class={m.richtung} class:neu={m.richtung === 'ein' && !m.gelesen}>
+							<div class="row-between">
+								<span class="small muted">
+									{m.richtung === 'aus' ? `↗ An ${m.an.join(', ')}` : `↙ Von ${m.vonName || m.von}`}
+									· {datumZeit(m.datum)}
+								</span>
+								<span class="row">
+									{#if m.richtung === 'aus' && m.art}<span class="badge">{ART[m.art]}</span>{/if}
+									{#if m.richtung === 'ein' && !m.gelesen}<span class="badge badge-primary">
+											neu
+										</span>{/if}
+									{#if m.automatisch}<span class="badge badge-warning">
+											Automatische Antwort{#if m.rueckkehrAm}&nbsp;· zurück {datum(
+													m.rueckkehrAm
+												)}{/if}
+										</span>{/if}
+									{#if m.unzustellbar}<span class="badge badge-danger">Unzustellbar</span>{/if}
+									{#if m.versandStatus === 'warteschlange' || m.versandStatus === 'sendet'}<span
+											class="badge badge-warning"
+										>
+											wird gesendet
+										</span>{/if}
+									{#if m.versandStatus === 'fehler'}<span
+											class="badge badge-danger"
+											title={m.fehler}
+										>
+											Fehler
+										</span>{/if}
+								</span>
+							</div>
+							<a href="/mails/{m.id}" class="betreff">{m.betreff || '(ohne Betreff)'}</a>
+							{#if m.vorschau}<p class="small vorschau">{m.vorschau}</p>{/if}
+							{#if m.anhaenge.length || m.notizen}
+								<div class="row small">
+									{#each m.anhaenge as a (a.id)}
+										<a href="/dateien/{a.id}" target="_blank" rel="noopener" class="anhang">
+											📎 {a.name} <span class="faint">({dateigroesse(a.groesse)})</span>
+										</a>
+									{/each}
+									{#if m.notizen}<span class="faint">🗒 {m.notizen} Notiz(en)</span>{/if}
+								</div>
+							{/if}
+							{#if m.richtung === 'ein' && !m.unzustellbar}
+								<div class="row small">
+									<a href="/mails/{m.id}/antworten">Antworten</a>
+									<a href="/mails/{m.id}">Öffnen</a>
+								</div>
+							{/if}
+						</li>
+					{/each}
+				</ol>
+			{/if}
+		</section>
+		<section class="card">
+			<h2>Aktivitäten</h2>
 			<Timeline eintraege={data.aktivitaeten} />
 		</section>
 		<section class="card">
@@ -169,6 +348,47 @@
 </div>
 
 <style>
+	.verlauf {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.6rem;
+	}
+	.verlauf li {
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		padding: 0.6rem 0.75rem;
+		display: grid;
+		gap: 0.25rem;
+	}
+	.verlauf li.ein {
+		border-left: 3px solid var(--primary);
+	}
+	.verlauf li.aus {
+		background: var(--bg-sunken);
+	}
+	.verlauf li.neu .betreff {
+		font-weight: 700;
+	}
+	.betreff {
+		font-weight: 500;
+	}
+	.vorschau {
+		margin: 0;
+		color: var(--text-muted);
+		overflow-wrap: anywhere;
+	}
+	.anhang {
+		max-width: 100%;
+		overflow-wrap: anywhere;
+	}
+	li.alt {
+		opacity: 0.75;
+	}
+	.danger {
+		color: var(--danger);
+	}
 	.daten {
 		display: grid;
 		grid-template-columns: max-content 1fr;

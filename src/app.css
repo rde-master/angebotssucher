@@ -163,6 +163,11 @@ p {
 	gap: 1rem;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
 }
+.grid-3 {
+	display: grid;
+	gap: 0 0.75rem;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+}
 .spacer {
 	flex: 1;
 }

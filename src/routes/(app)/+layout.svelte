@@ -12,6 +12,7 @@
 	let navigation = $derived([
 		{ href: '/', label: 'Start', zahl: 0 },
 		{ href: '/projekte', label: 'Projekte', zahl: 0 },
+		{ href: '/eingang', label: 'Eingang', zahl: data.anzahl.eingang },
 		{ href: '/firmen', label: 'Firmen', zahl: 0 },
 		{ href: '/vorlagen', label: 'Vorlagen', zahl: 0 },
 		{ href: '/entwuerfe', label: 'Entwürfe', zahl: data.anzahl.entwuerfe },
@@ -77,6 +78,16 @@
 						✕
 					</button>
 				</form>
+			</div>
+		{/if}
+		{#if data.imapStoerung}
+			<div class="update alert alert-danger" role="alert">
+				<span>
+					<strong>Der Abruf des Postfachs schlägt seit {data.imapStoerung.seit} fehl:</strong>
+					{data.imapStoerung.meldung}
+					– <a href="/einstellungen/postfach">Einstellungen prüfen</a> ·
+					<a href="/protokoll?bereich=imap">Fehlerprotokoll</a>
+				</span>
 			</div>
 		{/if}
 		<main id="inhalt">

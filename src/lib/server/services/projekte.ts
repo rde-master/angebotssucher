@@ -205,8 +205,10 @@ export type ProjektFirmaZeile = {
 	angefragtAm: string | null;
 	letzteAntwortAm: string | null;
 	rueckfrageOffen: boolean;
+	rueckfrageMailId: number | null;
 	unzustellbar: { grund: string; adresse: string | null; am: string } | null;
 	hauptkontaktEmail: string | null;
+	projektTitel: string;
 };
 
 function projektFirmaAbfrage() {
@@ -230,7 +232,9 @@ function projektFirmaAbfrage() {
 			angefragtAm: projektFirma.angefragtAm,
 			letzteAntwortAm: projektFirma.letzteAntwortAm,
 			rueckfrageOffen: projektFirma.rueckfrageOffen,
+			rueckfrageMailId: projektFirma.rueckfrageMailId,
 			unzustellbar: projektFirma.unzustellbar,
+			projektTitel: projekt.titel,
 			hauptkontaktEmail: sql<string | null>`(select ${kontakt.email} from ${kontakt}
 				where ${kontakt.firmaId} = ${projektFirma.firmaId}
 				order by ${kontakt.hauptkontakt} desc, ${kontakt.id} limit 1)`
@@ -238,6 +242,7 @@ function projektFirmaAbfrage() {
 		.from(projektFirma)
 		.innerJoin(firma, eq(projektFirma.firmaId, firma.id))
 		.innerJoin(status, eq(projektFirma.statusId, status.id))
+		.innerJoin(projekt, eq(projektFirma.projektId, projekt.id))
 		.leftJoin(gewerk, eq(projektFirma.gewerkId, gewerk.id))
 		.$dynamic();
 }
@@ -369,6 +374,15 @@ export function rueckfrageSetzen(
 			quelle: 'ui'
 		});
 	}
+}
+
+/** Entfernt die Markierung „Unzustellbar“ (z. B. nach Korrektur der Adresse). */
+export function unzustellbarAufheben(projektFirmaId: number) {
+	getDb()
+		.update(projektFirma)
+		.set({ unzustellbar: null })
+		.where(eq(projektFirma.id, projektFirmaId))
+		.run();
 }
 
 // ---------------------------------------------------------------------------

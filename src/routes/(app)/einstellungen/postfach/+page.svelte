@@ -55,9 +55,13 @@
 				</div>
 			{/each}
 		</div>
-		<p class="small muted" style="margin: 0">
-			Details im <a href="/protokoll">Fehlerprotokoll</a>.
-		</p>
+		<div class="row-between">
+			<p class="small muted" style="margin: 0">
+				{#if data.letzterAbruf}Letzter Abruf: {datumZeit(data.letzterAbruf)} ·{/if}
+				Details im <a href="/protokoll">Fehlerprotokoll</a>.
+			</p>
+			<button class="btn btn-sm" formaction="?/abrufen" formnovalidate>Jetzt abrufen</button>
+		</div>
 	</section>
 
 	<section class="card stack">
