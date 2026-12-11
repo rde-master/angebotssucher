@@ -42,6 +42,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.benutzer = null;
 
 	const pfad = event.url.pathname;
+	// Discovery-Abfragen (z. B. OAuth von MCP-Clients wie mcp-remote) nie auf die Loginseite
+	// umleiten: ein JSON-404 sagt dem Client, dass kein OAuth nötig ist (Token kommt im Header).
+	if (pfad.startsWith('/.well-known/')) {
+		return new Response(JSON.stringify({ fehler: 'Nicht gefunden.' }), {
+			status: 404,
+			headers: { 'content-type': 'application/json', 'x-content-type-options': 'nosniff' }
+		});
+	}
 	const oeffentlich = OEFFENTLICH.some((re) => re.test(pfad));
 
 	if (!oeffentlich || pfad === '/login' || pfad === '/einrichtung') {

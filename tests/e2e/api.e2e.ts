@@ -69,6 +69,12 @@ test('MCP-Token mit Konfigurationsblock und Tool-Aufruf', async ({ page, request
 		});
 
 	expect((await rpc('tools/list', {}, false)).status()).toBe(401);
+	// MCP-Clients (mcp-remote) prüfen OAuth-Discovery: JSON-404 statt Umleitung auf die Loginseite
+	const discovery = await request.get('/.well-known/oauth-protected-resource/mcp', {
+		maxRedirects: 0
+	});
+	expect(discovery.status()).toBe(404);
+	expect(discovery.headers()['content-type']).toContain('application/json');
 	const init = await rpc('initialize', {
 		protocolVersion: '2025-06-18',
 		capabilities: {},
