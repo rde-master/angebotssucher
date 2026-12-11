@@ -175,3 +175,23 @@ Der MCP-Server läuft im Streamable-HTTP-Modus ohne Sitzungen (`sessionIdGenerat
 ## 2026-12-11 – Duplikatprüfung blockiert, statt still anzulegen
 
 `firma_anlegen` (und `POST /api/v1/firmen`) legt bei möglichen Duplikaten nichts an, sondern liefert die Kandidaten (HTTP 409 bzw. `angelegt: false`). Erst ein erneuter Aufruf mit `trotzDuplikat: true` legt trotzdem an – die KI soll vorher beim Nutzer nachfragen.
+
+## 2026-12-11 – Backup-Format und Wiederherstellung
+
+ZIP mit `manifest.json`, `angebotssucher.db` (Online-Backup-API, daher konsistent im laufenden Betrieb) und `dateien/<xx>/<uuid>`; Dateien ungepackt (meist schon komprimiert), Erzeugung und Einlesen per Streaming (`yazl`/`yauzl`, ZIP64). Beim Wiederherstellen werden nur genau diese Eintragsnamen akzeptiert (Zielpfade werden nie aus dem Archiv übernommen), die Datenbank wird auf Integrität und Version geprüft, der aktuelle Stand wird vorher gesichert, Hintergrundjobs ruhen, bei Fehlern wird zurückgerollt. Der Upload läuft als Roh-Body (kein Multipart, kein Puffern im Speicher), geschützt durch Anmeldung, gleichen Ursprung und einen Bestätigungs-Header.
+
+## 2026-12-11 – Speicherplatz je Projekt aus der Datenbank
+
+Die Größen kommen aus `datei.groesse` (keine Verzeichnisdurchläufe je Anfrage). Je Projekt zählen Rohmails, Mailanhänge, Projektanhänge und Angebotsdateien; eine Datei kann in mehreren Projekten vorkommen. Der freie Platz kommt per `statfs`.
+
+## 2026-12-11 – Barrierefreiheit per axe-core im E2E
+
+Statt einer einmaligen Sichtprüfung prüft ein E2E-Test die Hauptseiten in hell und dunkel auf schwere und kritische WCAG-2.1-AA-Verstöße. Folgen: Links im Inhalt sind dezent unterstrichen, `--text-faint` und das dunkle Primärblau wurden kontrastreicher, Primär-Buttons haben im dunklen Theme dunkle Schrift.
+
+## 2026-12-11 – `/.well-known/` liefert JSON-404
+
+MCP-Clients wie `mcp-remote` fragen OAuth-Discovery ab. Die bisherige Umleitung auf die Loginseite (HTML) ließ die Verbindung scheitern. Alles unter `/.well-known/` beantwortet die App jetzt mit einem JSON-404; der Client nutzt dann den Bearer-Token aus der Konfiguration.
+
+## 2026-12-11 – Release 1.0.0
+
+Die Definition of Done ist bis auf die Bestätigung auf echten Geräten (iPhone-PWA/Widget, Claude Desktop auf dem Mac) durch Tests belegt. Die Regel „BREAKING CHANGE → Minor“ wurde aus `.releaserc.json` entfernt; der Commit mit `BREAKING CHANGE` setzt 1.0.0. REST-API `/api/v1`, MCP-Tools und Backup-Format gelten ab jetzt als stabile Schnittstellen nach SemVer.

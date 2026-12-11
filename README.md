@@ -43,12 +43,18 @@ Alles andere (Postfach, Benachrichtigungen, Vorlagen …) wird in der App einges
 
 Alle Daten liegen im Volume `/data`:
 
-| Pfad                      | Inhalt                                                        |
-| ------------------------- | ------------------------------------------------------------- |
-| `/data/angebotssucher.db` | SQLite-Datenbank (WAL-Modus, dazu `-wal`/`-shm`-Dateien)      |
-| `/data/sicherungen/`      | automatische Sicherungen vor Datenbank-Migrationen (letzte 5) |
+| Pfad                      | Inhalt                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------------ |
+| `/data/angebotssucher.db` | SQLite-Datenbank (WAL-Modus, dazu `-wal`/`-shm`-Dateien)                                   |
+| `/data/dateien/`          | Mails (Rohdaten), Anhänge, Uploads                                                         |
+| `/data/sicherungen/`      | automatische Sicherungen vor Migrationen (letzte 5) und vor Wiederherstellungen (letzte 3) |
 
-Die Sicherung des gesamten Volumes (z. B. per Proxmox) reicht aus. Ein Backup-Download in der App folgt.
+**In der App:** _Einstellungen → Speicher & Sicherung_ zeigt den belegten Platz (Datenbank, Mails, Anhänge, je Projekt) und den freien Platz; unter 10 % frei erscheint eine Warnung. Dort gibt es auch **„Backup herunterladen“** (ZIP mit konsistenter Datenbankkopie und allen Dateien) und **„Wiederherstellen“** aus einem solchen ZIP. Vor dem Wiederherstellen wird der aktuelle Stand der Datenbank unter `/data/sicherungen/` abgelegt; Sicherungen älterer Versionen werden beim Einspielen automatisch migriert.
+
+- Das ZIP enthält die verschlüsselten Zugangsdaten (Postfach, Pushover). Zum Wiederherstellen wird **dasselbe `APP_SECRET`** benötigt.
+- Für Sicherungen größer als 200 MB `BODY_SIZE_LIMIT` erhöhen (z. B. `BODY_SIZE_LIMIT=2G`).
+
+Zusätzlich reicht die Sicherung des gesamten Volumes (z. B. per Proxmox).
 
 ## Claude Desktop (MCP)
 

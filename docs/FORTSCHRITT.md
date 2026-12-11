@@ -98,6 +98,42 @@ Aktuelle Phase: **4 – Angebote & Dashboards** (in Arbeit)
 - [x] Scriptable-Widget (klein/mittel) mit eingesetzter Adresse und Widget-Token, Endpunkt `/api/v1/widget`
 - [x] Tests: Tokens, REST (Rechte, Fehler, Duplikate, OpenAPI), MCP (Tools, Duplikate, Quelle); E2E „Token → API → Widerruf“, „MCP-Konfig → Tool-Aufruf“, „Widget“
 
+- [x] Release 0.6.0 geprüft: Image startet mit `docker-compose.yml`, OpenAPI erreichbar, `/mcp` ohne Token abgewiesen
+
+## Phase 6 – Feinschliff & 1.0.0
+
+- [x] Backup-Download als ZIP (konsistente SQLite-Kopie per Online-Backup-API + alle Dateien, Manifest)
+- [x] Wiederherstellen aus ZIP mit Sicherheitsabfrage: Prüfung von Einträgen, Datenbank (Integrität, Version) und Speicherplatz; vorher Sicherung des aktuellen Stands; Hintergrundjobs pausieren; Rückfall bei Fehler; ältere Sicherungen werden migriert
+- [x] Speicherplatz: Datenbank, Mails, Anhänge, je Projekt, freier Platz; Warnung unter 10 % frei (Seite und Banner)
+- [x] Mobilansicht geprüft (390 px): Einstellungsreiter umbrechend, Nebenspalten in Tabellen ausgeblendet
+- [x] Barrierefreiheit: axe-core-Prüfung (WCAG 2.1 A/AA, schwere/kritische Verstöße) über 17 Seiten in hell und dunkel als E2E-Test; Kontraste und Linkdarstellung angepasst
+- [x] MCP-Anbindung wie in Claude Desktop über `mcp-remote` getestet; OAuth-Discovery (`/.well-known/…`) liefert JSON-404 statt Loginseite
+- [x] Tests für Versandpause und gestörten IMAP-Abruf (Status, Protokoll, kein Passwort im Protokoll)
+- [x] README: Backup/Wiederherstellung, Speicherplatz; CLAUDE.md und Entscheidungen aktualisiert
+
+## Definition of Done (1.0.0)
+
+| Punkt                                                                 | Nachweis                                                                                                      |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Start per `docker compose up` nur mit `APP_SECRET`                    | Image-Prüfung nach jedem Release (Compose mit nur `APP_SECRET`), CI-Healthcheck                               |
+| Firma → Projekt → Vorlage → Versand an 3 Firmen                       | Integrationstest gegen GreenMail (3 Firmen), E2E „Vorlage anlegen und senden“                                 |
+| Erkennung per Adresse/Domain, unbekannte Antworten im Eingang         | Unit-Tests Zuordnung, Integrationstest Abruf, E2E „Antworten abrufen, zuordnen …“                             |
+| Private Mails nicht in der App, Postfach unverändert                  | Integrationstest: nur App-Mails übernommen, Flags unverändert (Ordner nur lesend)                             |
+| MCP in Claude Desktop einbindbar                                      | Konfigurationsblock (E2E) und Test mit `mcp-remote` über stdio; **auf dem Mac noch vom Nutzer zu bestätigen** |
+| Abwesenheitsnotiz ohne Statuswechsel, Bounce → „Unzustellbar“         | Unit-Tests Erkennung/Zuordnung                                                                                |
+| Budgetvergleich, Kriterien, Termine, ICS, Suche                       | Unit-Tests Phase 4, E2E `angebote.e2e.ts`                                                                     |
+| Entwürfe, Textbausteine, Rückfrage offen, Aufgaben                    | E2E Stammdaten/Versand, Unit-Tests                                                                            |
+| PWA auf dem iPhone, Widget zeigt korrekte Zahlen                      | Manifest-E2E, Widget-Endpunkt-E2E; **Installation auf dem iPhone noch vom Nutzer zu bestätigen**              |
+| Preisvergleich und Dashboard korrekt                                  | Unit-Tests Preisvergleich, E2E                                                                                |
+| Pushover bei neuer Antwort                                            | Unit-Test mit gemocktem `fetch`                                                                               |
+| Testversand „[TEST]“ ohne Verlauf, Versandpause                       | Integrationstests (Testversand, Pause)                                                                        |
+| Verbindungsstatus/Fehlerprotokoll, Speicherplatz je Projekt           | Unit-Test gestörter Abruf, Speicherplatz-Test, E2E Sicherungsseite                                            |
+| MCP: Firmen anlegen, Vorlagen erstellen, Stand lesen, nicht versenden | Unit-Tests MCP (Toolliste ohne Senden/Löschen), E2E                                                           |
+| Backup-ZIP wiederherstellbar                                          | Unit-Tests (inkl. manipulierter Archive), E2E Download → Wiederherstellen                                     |
+| Changelog in der App, Version im Footer                               | E2E Grundgerüst                                                                                               |
+| Seite „Verwendete Bibliotheken“ automatisch                           | E2E Grundgerüst, Erzeugung beim Build                                                                         |
+| README vollständig                                                    | Installation, Konfiguration, Reverse Proxy, MCP, REST-API, Widget, Backup                                     |
+
 ## Bekannte Probleme
 
 - keine

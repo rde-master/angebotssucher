@@ -12,7 +12,7 @@ npm run dev           # Entwicklungsserver (liest .env, DATA_DIR=./data)
 npm run build         # Produktions-Build nach build/
 npm start             # gebaute App starten (node server.js)
 npm run verify        # lint + check + test – muss vor jedem Push grün sein
-npm run test:e2e      # Playwright (baut und startet die App selbst, Daten in test-data/)
+npm run test:e2e      # Playwright (baut und startet die App selbst, Daten in test-data/; anderer Port: E2E_PORT=4175)
 npm run db:generate -- --name <name>   # Migration nach Schemaänderung erzeugen
 docker compose -f docker-compose.test.yml up -d   # Test-Mailserver (GreenMail)
 docker build -t angebotssucher:dev .
@@ -34,7 +34,7 @@ docker build -t angebotssucher:dev .
 ## Konventionen
 
 - **Direkt auf `main`**, kleine Commits nach Conventional Commits: Präfix englisch (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`, `ci:`, `build:`), Beschreibung **deutsch**. `feat`/`fix` lösen ein Release aus.
-- Vor 1.0.0 löst `BREAKING CHANGE` nur ein Minor-Release aus (Regel in `.releaserc.json`, ab 1.0.0 entfernen). 1.0.0 wird bewusst gesetzt, wenn die Definition of Done erfüllt ist.
+- Seit 1.0.0 gilt Semantic Versioning normal: `BREAKING CHANGE` → Major, `feat` → Minor, `fix` → Patch.
 - Imports aus `src/lib` über Subpath-Imports mit Endung: `#lib/server/db/index.js` (SvelteKit 3, `$lib` gibt es nicht mehr).
 - UI-Texte, Fehlermeldungen, Code-Kommentare und Bezeichner der Fachlichkeit auf Deutsch (z. B. Tabellen `firma`, `projekt`); technische Begriffe dürfen englisch bleiben.
 - DB-Migrationen müssen rückwärtsverträglich sein (Dockhand spielt `latest` automatisch ein): nur additive Änderungen, keine Spalten löschen/umbenennen ohne Übergangsphase.
