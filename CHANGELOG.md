@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.0.0](https://github.com/rde-master/angebotssucher/compare/v0.6.0...v1.0.0) (2026-12-11)
+
+### ⚠ BREAKING CHANGES
+
+* REST-API /api/v1, MCP-Tools und Backup-Format gelten ab
+  1.0.0 als stabile Schnittstellen; inkompatible Änderungen erhöhen künftig
+  die Hauptversion.
+
+* Versandpause, gestörter Postfach-Abruf und eindeutiger Selektor; E2E-Port wählbar ([a641b69](https://github.com/rde-master/angebotssucher/commit/a641b69fa7dcc68c1f38e46d90ca1f53448132d2))
+
+### Neue Funktionen
+
+* Backup als ZIP herunterladen und wiederherstellen, Speicherplatz je Projekt ([49d744f](https://github.com/rde-master/angebotssucher/commit/49d744f621b79b52d7115e85f5be6e7d057e584a))
+* erste stabile Version 1.0.0 ([bafb366](https://github.com/rde-master/angebotssucher/commit/bafb36662fb5fc171d164ab5973cbad659c8989c))
+
+### Fehlerbehebungen
+
+* MCP-Clients wie mcp-remote nicht auf die Loginseite umleiten ([a70d001](https://github.com/rde-master/angebotssucher/commit/a70d001bd33f2fdd139614cde7b84535a4a0dd40))
+* Mobilansicht und Barrierefreiheit (Kontraste, Links, Tabellen) verbessert ([a3fe7fd](https://github.com/rde-master/angebotssucher/commit/a3fe7fd0447abb213c90c968ea5b1b8e9b5d204c))
+
 ## [0.6.0](https://github.com/rde-master/angebotssucher/compare/v0.5.0...v0.6.0) (2026-12-11)
 
 * Tokens, REST-API, MCP und E2E-Abläufe für API, MCP und Widget ([b769bae](https://github.com/rde-master/angebotssucher/commit/b769baeb88390b9b4aa25bc16cd5baa8b1026fe4))
