@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.6.0](https://github.com/rde-master/angebotssucher/compare/v0.5.0...v0.6.0) (2026-12-11)
+
+* Tokens, REST-API, MCP und E2E-Abläufe für API, MCP und Widget ([b769bae](https://github.com/rde-master/angebotssucher/commit/b769baeb88390b9b4aa25bc16cd5baa8b1026fe4))
+
+### Neue Funktionen
+
+* Einstellungen für API & MCP mit Claude-Desktop-Konfiguration und Scriptable-Widget ([94df24a](https://github.com/rde-master/angebotssucher/commit/94df24ab1337dba2fa7abe6851e91dd56b071156))
+* MCP-Server unter /mcp mit deutschsprachigen Tools ([b3e1295](https://github.com/rde-master/angebotssucher/commit/b3e129546dc822fd6d8aa1312a33e139662fd31c))
+* REST-API /api/v1 mit OpenAPI-Beschreibung ([5ef4dde](https://github.com/rde-master/angebotssucher/commit/5ef4dde77952daf0fd366bb5f6462f30530707d6))
+* Zugangs-Tokens für REST-API, MCP und Widget (nur gehasht gespeichert) ([b3efc2b](https://github.com/rde-master/angebotssucher/commit/b3efc2b1b6b796650c058f4e55b61c49310f0074))
+
+### Dokumentation
+
+* Einrichtung von Claude Desktop, REST-API und Widget; Fortschritt Phase 5 ([6765129](https://github.com/rde-master/angebotssucher/commit/6765129f485ebdefd770e9145fa6c23d39314d91))
+
 ## [0.5.0](https://github.com/rde-master/angebotssucher/compare/v0.4.0...v0.5.0) (2026-12-10)
 
 * Preisvergleich, Hinweise, Suche, Kalender, Pushover und E2E-Ablauf Phase 4 ([10a51d3](https://github.com/rde-master/angebotssucher/commit/10a51d353d72c7b6ede5690df57059f78a09dcce))
