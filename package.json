@@ -53,6 +53,7 @@
 		"vitest": "^5.1.0"
 	},
 	"dependencies": {
+		"@modelcontextprotocol/sdk": "^1.32.2",
 		"better-sqlite3": "^13.2.0",
 		"drizzle-orm": "^0.45.4",
 		"html-to-text": "^10.0.1",
