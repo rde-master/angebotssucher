@@ -5,6 +5,7 @@ import { entwuerfe } from '#lib/server/services/entwuerfe.js';
 import { anzahlEingang } from '#lib/server/services/mails.js';
 import { datumZeit } from '#lib/format.js';
 import { pushoverKonfiguriert } from '#lib/server/services/pushover.js';
+import { wenigSpeicher } from '#lib/server/services/speicherplatz.js';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = ({ locals }) => {
@@ -22,6 +23,7 @@ export const load: LayoutServerLoad = ({ locals }) => {
 			: null;
 	return {
 		imapStoerung,
+		wenigSpeicher: wenigSpeicher(),
 		dienste: {
 			imap: ampel(dienstStatus('imap'), imapKonfiguriert(k)),
 			smtp: ampel(dienstStatus('smtp'), smtpKonfiguriert(k)),

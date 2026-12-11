@@ -15,6 +15,7 @@
 		{ href: '/einstellungen/kalender', label: 'Kalender-Abo' },
 		{ href: '/einstellungen/api', label: 'API & MCP' },
 		{ href: '/einstellungen/widget', label: 'iPhone-Widget' },
+		{ href: '/einstellungen/sicherung', label: 'Speicher & Sicherung' },
 		{ href: '/einstellungen/konto', label: 'Konto & Anmeldung' }
 	];
 </script>
@@ -73,11 +74,11 @@
 	}
 	@media (max-width: 800px) {
 		.settings {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 		}
 		nav ul {
 			flex-direction: row;
-			overflow-x: auto;
+			flex-wrap: wrap;
 			position: static;
 		}
 		nav a {

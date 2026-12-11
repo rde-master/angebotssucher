@@ -122,6 +122,14 @@
 				</span>
 			</div>
 		{/if}
+		{#if data.wenigSpeicher}
+			<div class="update alert alert-warning" role="alert">
+				<span>
+					<strong>Weniger als 10 % Speicherplatz frei.</strong>
+					<a href="/einstellungen/sicherung">Speicherplatz ansehen</a>
+				</span>
+			</div>
+		{/if}
 		<main id="inhalt">
 			{@render children()}
 		</main>
