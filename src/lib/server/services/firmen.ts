@@ -468,6 +468,13 @@ export function kontaktSpeichern(
 				firmaId,
 				quelle
 			});
+		} else if (quelle !== 'ui') {
+			protokolliere({
+				typ: 'kontakt',
+				text: `Kontakt ${kontaktName(k) || email} bei „${f.name}“ geändert`,
+				firmaId,
+				quelle
+			});
 		}
 		return k;
 	});
