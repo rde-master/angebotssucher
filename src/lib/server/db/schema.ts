@@ -484,3 +484,24 @@ export const termin = sqliteTable(
 	},
 	(t) => [index('termin_pf_idx').on(t.projektFirmaId), index('termin_beginn_idx').on(t.beginn)]
 );
+
+// ---------------------------------------------------------------------------
+// API & MCP (Phase 5)
+// ---------------------------------------------------------------------------
+
+/** Zugangs-Tokens für REST-API, MCP und Widget. Gespeichert wird nur der SHA-256. */
+export const apiToken = sqliteTable(
+	'api_token',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		name: text('name').notNull(),
+		typ: text('typ', { enum: ['api', 'mcp', 'widget'] }).notNull(),
+		hash: text('hash').notNull(),
+		/** Die letzten 4 Zeichen, nur zum Wiedererkennen */
+		hinweis: text('hinweis').notNull(),
+		erstelltAm: text('erstellt_am').notNull().default(jetzt),
+		zuletztGenutztAm: text('zuletzt_genutzt_am'),
+		widerrufenAm: text('widerrufen_am')
+	},
+	(t) => [uniqueIndex('api_token_hash_idx').on(t.hash)]
+);

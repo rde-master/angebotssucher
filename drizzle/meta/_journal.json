@@ -50,6 +50,13 @@
       "when": 1796941771584,
       "tag": "0006_suche",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796944038879,
+      "tag": "0007_api_token",
+      "breakpoints": true
     }
   ]
 }
