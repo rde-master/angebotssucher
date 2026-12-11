@@ -111,6 +111,8 @@ Aktuelle Phase: **4 – Angebote & Dashboards** (in Arbeit)
 - [x] Tests für Versandpause und gestörten IMAP-Abruf (Status, Protokoll, kein Passwort im Protokoll)
 - [x] README: Backup/Wiederherstellung, Speicherplatz; CLAUDE.md und Entscheidungen aktualisiert
 
+- [x] Release 1.0.0 geprüft: Image startet mit `docker-compose.yml` (healthy), `/.well-known/…` → 404, `/mcp` ohne Token → 401
+
 ## Definition of Done (1.0.0)
 
 | Punkt                                                                 | Nachweis                                                                                                      |
