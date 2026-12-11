@@ -182,14 +182,14 @@
 			</div>
 		{:else if ansicht === 'tabelle'}
 			<div class="table-wrap">
-				<table>
+				<table class="firmen-tabelle">
 					<thead>
 						<tr>
-							<th>Firma</th>
-							<th>Gewerk</th>
-							<th>Status</th>
-							<th>Angefragt</th>
-							<th>Hinweise</th>
+							<th scope="col">Firma</th>
+							<th scope="col" class="nur-breit">Gewerk</th>
+							<th scope="col">Status</th>
+							<th scope="col" class="nur-breit">Angefragt</th>
+							<th scope="col">Hinweise</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -201,7 +201,7 @@
 										<div class="small" style="color: var(--warning)">keine E-Mail-Adresse</div>
 									{/if}
 								</td>
-								<td>{f.gewerkName ?? '–'}</td>
+								<td class="nur-breit">{f.gewerkName ?? '–'}</td>
 								<td>
 									<form method="POST" action="?/status" use:enhance class="status-form">
 										<input type="hidden" name="projektFirmaId" value={f.id} />
@@ -216,7 +216,7 @@
 										</select>
 									</form>
 								</td>
-								<td class="nowrap">{datum(f.angefragtAm)}</td>
+								<td class="nowrap nur-breit">{datum(f.angefragtAm)}</td>
 								<td>
 									<div class="row" style="gap: 0.25rem">
 										{#if f.neueMails}<a
@@ -383,6 +383,9 @@
 />
 
 <style>
+	.firmen-tabelle td:first-child {
+		min-width: 9rem;
+	}
 	.fehlertext {
 		color: var(--danger);
 	}

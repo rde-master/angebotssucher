@@ -95,7 +95,7 @@
 	}
 	.treffer :global(mark) {
 		background: light-dark(#fff1a8, #5c4b00);
-		color: inherit;
+		color: var(--text);
 		border-radius: 2px;
 		padding: 0 1px;
 	}

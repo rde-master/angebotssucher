@@ -41,7 +41,12 @@
 		<a href="/firmen" class="small">← Firmen</a>
 		<h1>
 			{f.name}
-			{#if f.bewertung}<span class="stars" style="font-size: 1rem" aria-label="{f.bewertung} von 5">
+			{#if f.bewertung}<span
+					class="stars"
+					style="font-size: 1rem"
+					role="img"
+					aria-label="{f.bewertung} von 5 Sternen"
+				>
 					{sterne(f.bewertung)}
 				</span>{/if}
 		</h1>

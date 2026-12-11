@@ -61,11 +61,11 @@
 		<table>
 			<thead>
 				<tr>
-					<th>Firma</th>
-					<th>Gewerke</th>
-					<th>Ansprechpartner</th>
-					<th>Bewertung</th>
-					<th class="num">Projekte</th>
+					<th scope="col">Firma</th>
+					<th scope="col" class="nur-breit">Gewerke</th>
+					<th scope="col">Ansprechpartner</th>
+					<th scope="col" class="nur-breit">Bewertung</th>
+					<th scope="col" class="num nur-breit">Projekte</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -73,10 +73,12 @@
 					<tr>
 						<td>
 							<a href="/firmen/{f.id}"><strong>{f.name}</strong></a>
-							{#if f.favorit}<span title="Favorit" aria-label="Favorit" class="stars">♥</span>{/if}
+							{#if f.favorit}<span title="Favorit" role="img" aria-label="Favorit" class="stars">
+									♥
+								</span>{/if}
 							{#if f.domains.length}<div class="small faint">{f.domains.join(', ')}</div>{/if}
 						</td>
-						<td>
+						<td class="nur-breit">
 							<div class="row" style="gap: 0.25rem">
 								{#each f.gewerke as g (g.id)}<span class="badge">{g.name}</span>{/each}
 							</div>
@@ -84,13 +86,17 @@
 						<td>
 							{#if f.hauptkontakt}
 								<div>{kontaktName(f.hauptkontakt) || '–'}</div>
-								{#if f.hauptkontakt.email}<div class="small muted">{f.hauptkontakt.email}</div>{/if}
+								{#if f.hauptkontakt.email}<div class="small muted umbruch">
+										{f.hauptkontakt.email}
+									</div>{/if}
 							{:else}<span class="faint">–</span>{/if}
 						</td>
-						<td>
-							<span class="stars" aria-label="{f.bewertung ?? 0} von 5">{sterne(f.bewertung)}</span>
+						<td class="nur-breit">
+							<span class="stars" role="img" aria-label="{f.bewertung ?? 0} von 5 Sternen">
+								{sterne(f.bewertung)}
+							</span>
 						</td>
-						<td class="num">{f.projekte}</td>
+						<td class="num nur-breit">{f.projekte}</td>
 					</tr>
 				{:else}
 					<tr>
@@ -105,6 +111,9 @@
 </div>
 
 <style>
+	.umbruch {
+		overflow-wrap: anywhere;
+	}
 	.filter {
 		display: grid;
 		grid-template-columns: 2fr 1fr 1fr auto;

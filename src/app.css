@@ -13,12 +13,12 @@
 	--border-strong: light-dark(#c4ccd6, #3a4350);
 	--text: light-dark(#18202a, #e6edf3);
 	--text-muted: light-dark(#5b6675, #9aa5b1);
-	--text-faint: light-dark(#8792a0, #6e7781);
+	--text-faint: light-dark(#667080, #8690a0);
 
-	--primary: light-dark(#1d4ed8, #5b8def);
-	--primary-hover: light-dark(#1e40af, #7aa3f5);
+	--primary: light-dark(#1d4ed8, #6d9cf2);
+	--primary-hover: light-dark(#1e40af, #8fb4f7);
 	--primary-soft: light-dark(#e0e9ff, #1b2a4a);
-	--on-primary: #ffffff;
+	--on-primary: light-dark(#ffffff, #0b1220);
 
 	--success: light-dark(#15803d, #4ade80);
 	--success-soft: light-dark(#dcfce7, #10291a);
@@ -547,4 +547,19 @@ mark {
 	.card {
 		padding: 0.85rem;
 	}
+	/* Nebenspalten von Tabellen auf schmalen Bildschirmen ausblenden */
+	.nur-breit {
+		display: none;
+	}
+}
+
+/* Links im Inhalt nicht nur über die Farbe erkennbar machen (WCAG 1.4.1): dezent unterstrichen */
+main a:not(.btn):not(nav a) {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.18em;
+	text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+main a:not(.btn):not(nav a):hover {
+	text-decoration-color: currentColor;
 }
