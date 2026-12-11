@@ -13,6 +13,7 @@ import {
 	warteAuf
 } from '../test/mailserver';
 import { dateiSpeichern } from '../services/dateien';
+import { setEinstellung } from '../services/einstellungen';
 import { fortschritt, inWarteschlange, testversand, verarbeiteWarteschlange } from './versand';
 
 describe.skipIf(!MIT_MAILSERVER)('Versand gegen GreenMail', () => {
@@ -61,6 +62,34 @@ describe.skipIf(!MIT_MAILSERVER)('Versand gegen GreenMail', () => {
 			expect(pf.angefragtAm).not.toBeNull();
 		}
 		await warteAuf(async () => (await betreffe(ich, 'Sent')).length === 3);
+	});
+
+	it('hält zwischen zwei Mails die eingestellte Versandpause ein', async () => {
+		setEinstellung('mail.versandPauseSekunden', 2);
+		const p = projektAnlegen({ titel: 'Pause' });
+		const pfs: number[] = [];
+		const adressen: string[] = [];
+		for (const name of ['X', 'Y']) {
+			const adresse = testAdresse(`pause-${name.toLowerCase()}`);
+			adressen.push(adresse);
+			const f = firmaAnlegen({ name: `Pause ${name}` });
+			kontaktSpeichern(f.id, { anrede: 'keine', email: adresse, nachname: name });
+			pfs.push(firmaHinzufuegen(p.id, f.id, null));
+		}
+		const gruppe = inWarteschlange(
+			pfs.map((id, i) => ({
+				projektFirmaId: id,
+				an: [adressen[i]],
+				betreff: `Pause ${i}`,
+				html: '<p>Hallo</p>',
+				anhangIds: [],
+				art: 'anfrage' as const
+			}))
+		);
+		const start = Date.now();
+		await verarbeiteWarteschlange();
+		await warteAuf(() => fortschritt(gruppe).gesendet === 2, 15_000);
+		expect(Date.now() - start).toBeGreaterThanOrEqual(2000);
 	});
 
 	it('Testversand geht mit [TEST] an mich und erscheint nicht im Verlauf', async () => {

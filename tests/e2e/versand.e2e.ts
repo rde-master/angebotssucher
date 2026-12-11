@@ -191,7 +191,7 @@ test('Antworten abrufen, zuordnen, Angebot markieren und antworten', async ({ pa
 	await page.getByRole('button', { name: 'Als „Rückfrage offen“ markieren' }).click();
 	await expect(page.getByRole('button', { name: 'Rückfrage erledigt' })).toBeVisible();
 	await page.getByRole('link', { name: 'Antworten' }).click();
-	await expect(page.getByRole('textbox', { name: /^An/ })).toHaveValue(FIRMA);
+	await expect(page.getByRole('textbox', { name: /^An(\s|$)/ })).toHaveValue(FIRMA);
 	await expect(page.getByRole('textbox', { name: 'Betreff' })).toHaveValue(
 		'AW: Anfrage: Neue Fenster'
 	);
