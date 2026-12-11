@@ -50,6 +50,47 @@ Alle Daten liegen im Volume `/data`:
 
 Die Sicherung des gesamten Volumes (z. B. per Proxmox) reicht aus. Ein Backup-Download in der App folgt.
 
+## Claude Desktop (MCP)
+
+Die App bringt einen MCP-Server unter `/mcp` mit (Streamable HTTP). Darüber kann Claude Firmen, Kontakte und Vorlagen anlegen und ändern sowie Projekte, Status, Angebote, Mailverläufe, Termine und Erinnerungen lesen („Wer hat noch nicht geantwortet?“, „Welches Angebot ist am günstigsten?“). Mails versenden, Status/Angebote ändern und Löschen sind nicht möglich. Änderungen erscheinen in der Timeline als „über KI“.
+
+Da die App nur intern läuft, wird sie in **Claude Desktop lokal** eingebunden, nicht als Connector über claude.ai:
+
+1. In der App unter **Einstellungen → API & MCP** einen Token vom Typ **MCP (KI)** erstellen.
+2. Den angezeigten Block kopieren und in Claude Desktop unter _Einstellungen → Entwickler → Konfiguration bearbeiten_ in `claude_desktop_config.json` einfügen (vorhandene Einträge unter `mcpServers` behalten):
+
+   ```json
+   {
+   	"mcpServers": {
+   		"angebotssucher": {
+   			"command": "npx",
+   			"args": [
+   				"-y",
+   				"mcp-remote",
+   				"https://angebote.example.lan/mcp",
+   				"--header",
+   				"Authorization:${AUTH_HEADER}"
+   			],
+   			"env": { "AUTH_HEADER": "Bearer as_mcp_…" }
+   		}
+   	}
+   }
+   ```
+
+   Läuft die App ohne HTTPS, ergänzt die App automatisch `--allow-http`. Voraussetzung ist Node.js auf dem Mac.
+
+3. Claude Desktop neu starten.
+
+**Claude Code:** `claude mcp add --transport http angebotssucher https://angebote.example.lan/mcp --header "Authorization: Bearer as_mcp_…"`
+
+## REST-API
+
+Unter `/api/v1` mit `Authorization: Bearer <Token>` (Typ REST-API). Die vollständige Beschreibung liegt unter `/api/v1/openapi.json`, eine Übersicht in der App unter _Einstellungen → API & MCP_. Tokens werden nur gehasht gespeichert und lassen sich jederzeit widerrufen.
+
+## iPhone-Widget (Scriptable)
+
+Unter _Einstellungen → iPhone-Widget_ erzeugt die App ein fertiges Skript für die App [Scriptable](https://scriptable.app) mit eingesetzter Adresse und Widget-Token (nur lesender Zugriff auf `/api/v1/widget`). Es zeigt offene Antworten, Mails im Eingang, Rückfragen und die nächsten Termine (Größen klein und mittel). **Das Widget funktioniert nur im Heimnetz oder per Tailscale**, da die App intern läuft.
+
 ## Entwicklung
 
 Voraussetzungen: Node.js 26 (LTS), npm, Docker.

@@ -86,6 +86,18 @@ Aktuelle Phase: **4 – Angebote & Dashboards** (in Arbeit)
 - [x] Aktueller Preis in der Projektliste der Firmenseite
 - [x] Tests: Preisvergleich, Nachfassen, Ablauf, Suche, Kalender, Pushover (Unit, `fetch` gemockt), Kriterien; E2E „Angebote → Vergleich → Termin → ICS → Suche → Kriterium“
 
+- [x] Release 0.5.0 geprüft: Image startet mit `docker-compose.yml`
+
+## Phase 5 – API & MCP
+
+- [x] Zugangs-Tokens (REST-API, MCP, Widget) in den Einstellungen erstellen und widerrufen; nur SHA-256 gespeichert, Klartext einmalig angezeigt
+- [x] REST-API `/api/v1` (Projekte, Status, Vergleich, Erinnerungen, Mailverlauf, Termine, Suche lesen; Firmen, Kontakte, Vorlagen anlegen/ändern) mit Duplikatprüfung und Platzhalter-Warnung
+- [x] OpenAPI 3.1 unter `/api/v1/openapi.json`, aus derselben Routentabelle erzeugt; Übersicht in den Einstellungen
+- [x] MCP-Server `/mcp` (Streamable HTTP, zustandslos) mit 20 deutschsprachigen Tools; Änderungen „über KI“ in der Timeline
+- [x] Kopierbarer Konfigurationsblock für Claude Desktop (`mcp-remote`) und Befehl für Claude Code
+- [x] Scriptable-Widget (klein/mittel) mit eingesetzter Adresse und Widget-Token, Endpunkt `/api/v1/widget`
+- [x] Tests: Tokens, REST (Rechte, Fehler, Duplikate, OpenAPI), MCP (Tools, Duplikate, Quelle); E2E „Token → API → Widerruf“, „MCP-Konfig → Tool-Aufruf“, „Widget“
+
 ## Bekannte Probleme
 
 - keine

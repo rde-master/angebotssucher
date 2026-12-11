@@ -25,7 +25,8 @@ docker build -t angebotssucher:dev .
 - `src/env.ts`: alle Umgebungsvariablen (`APP_SECRET`, `TZ`, `PORT`, `DATA_DIR`, `BASE_URL`, `LOG_LEVEL`), Prüfung in `src/lib/env-parsers.ts`. Zugriff serverseitig über `$app/env/private`.
 - `src/hooks.server.ts`: `init` prüft `APP_SECRET` und initialisiert die DB (nicht beim Build).
 - **Datenbank:** SQLite (better-sqlite3) + Drizzle ORM. Schema in `src/lib/server/db/schema.ts`, Migrationen in `drizzle/` (mit drizzle-kit erzeugt, beim Start eingespielt). Vor jeder Migration einer bestehenden DB wird automatisch eine Sicherung in `DATA_DIR/sicherungen/` angelegt (letzte 5 bleiben).
-- **Service-Schicht** unter `src/lib/server/services/`, gemeinsam genutzt von UI, REST-API (`/api/v1`, Phase 5) und MCP (`/mcp`, Phase 5). Mail-Logik (Versand, Empfang, Erkennung) unter `src/lib/server/mail/`.
+- **Service-Schicht** unter `src/lib/server/services/`, gemeinsam genutzt von UI, REST-API und MCP.
+- **REST-API & MCP** unter `src/lib/server/api/`: `lesen.ts`/`schreiben.ts` (erlaubter Umfang, zod-Schemas), `rest.ts` (Routentabelle → Catch-all `src/routes/api/v1/[...pfad]` und OpenAPI), `mcp.ts` (Tools, zustandslos, Route `src/routes/mcp`). Neue Endpunkte/Tools nur dort ergänzen; Mails senden, Status/Angebote ändern und Löschen bleiben gesperrt. Mail-Logik (Versand, Empfang, Erkennung) unter `src/lib/server/mail/`.
 - **Hintergrundjobs** (`src/lib/server/jobs/alle.ts`) im selben Prozess: IMAP-Abruf, Versand-Warteschlange, PDF-Textextraktion, tägliche Pushover-Zusammenfassung, Protokoll aufräumen.
 - **Volltextsuche:** FTS5-Tabelle `suche`, gepflegt per SQL-Trigger (Migration `0006_suche`). Neue durchsuchbare Felder → neue Migration mit angepassten Triggern.
 - **Pushover in Tests** nie echt aufrufen: `fetch` mit `vi.stubGlobal` mocken.

@@ -155,3 +155,23 @@ Die Werte weiterer Kriterien stehen als JSON am Angebot, adressiert über einen 
 ## 2026-12-10 – Pushover-Fehler stören nie den Ablauf
 
 Benachrichtigungen werden nach dem eigentlichen Vorgang (z. B. Zuordnung) gesendet; Fehler landen im Fehlerprotokoll und in der Pushover-Ampel, nie als Ausnahme beim Aufrufer. Die tägliche Zusammenfassung wird höchstens einmal pro Tag gesendet, auch nach einem Neustart.
+
+## 2026-12-11 – Eine Routentabelle für REST und OpenAPI
+
+Alle REST-Endpunkte stehen in einer Tabelle (`src/lib/server/api/rest.ts`) mit zod-Schemas für Parameter und Body. Daraus werden sowohl die Prüfung der Eingaben als auch die OpenAPI-Beschreibung (`z.toJSONSchema`) erzeugt; ein Catch-all-Endpunkt verteilt die Anfragen. So können Doku und Verhalten nicht auseinanderlaufen. Statt Swagger UI zeigt die Einstellungsseite eine schlanke Übersicht (keine zusätzliche Abhängigkeit im Browser).
+
+## 2026-12-11 – REST-API mit denselben Rechten wie MCP
+
+Der Plan legt die erlaubten Aktionen nur für MCP fest. Die REST-API bekommt bewusst denselben Umfang (lesen; Firmen, Kontakte, Vorlagen anlegen/ändern), damit ein verlorener Token keinen Mailversand oder Löschungen ermöglicht. Lese- und Schreiblogik liegt gemeinsam in `src/lib/server/api/` über der Service-Schicht.
+
+## 2026-12-11 – Token-Typen getrennt
+
+Ein Token gilt nur für seinen Typ: REST-API, MCP oder Widget (das Widget darf nur `/api/v1/widget` lesen; ein REST-Token darf es auch). Tokens tragen ein Präfix (`as_api_`, `as_mcp_`, `as_wid_`), damit sie in Konfigurationen erkennbar sind; gespeichert wird nur der SHA-256, angezeigt nur die letzten 4 Zeichen. „Zuletzt genutzt“ wird höchstens einmal pro Minute geschrieben.
+
+## 2026-12-11 – MCP zustandslos mit JSON-Antworten
+
+Der MCP-Server läuft im Streamable-HTTP-Modus ohne Sitzungen (`sessionIdGenerator: undefined`, JSON statt SSE): je Anfrage ein frischer Server, kein Zustand im Prozess. Das passt zu den kurzen Tool-Aufrufen und überlebt Neustarts. Gewerke werden in Tools per Name angegeben, weil KI-Clients die internen IDs nicht kennen; unbekannte Namen werden mit der Liste der vorhandenen abgelehnt.
+
+## 2026-12-11 – Duplikatprüfung blockiert, statt still anzulegen
+
+`firma_anlegen` (und `POST /api/v1/firmen`) legt bei möglichen Duplikaten nichts an, sondern liefert die Kandidaten (HTTP 409 bzw. `angelegt: false`). Erst ein erneuter Aufruf mit `trotzDuplikat: true` legt trotzdem an – die KI soll vorher beim Nutzer nachfragen.
