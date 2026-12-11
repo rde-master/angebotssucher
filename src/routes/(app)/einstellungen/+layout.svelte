@@ -13,6 +13,8 @@
 		{ href: '/einstellungen/angebote', label: 'Angebote & Erinnerungen' },
 		{ href: '/einstellungen/benachrichtigungen', label: 'Benachrichtigungen' },
 		{ href: '/einstellungen/kalender', label: 'Kalender-Abo' },
+		{ href: '/einstellungen/api', label: 'API & MCP' },
+		{ href: '/einstellungen/widget', label: 'iPhone-Widget' },
 		{ href: '/einstellungen/konto', label: 'Konto & Anmeldung' }
 	];
 </script>
