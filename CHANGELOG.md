@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.1](https://github.com/rde-master/angebotssucher/compare/v1.0.0...v1.0.1) (2026-12-15)
+
+### Fehlerbehebungen
+
+* **security:** esbuild auf gepatchte Version aktualisiert ([#1](https://github.com/rde-master/angebotssucher/issues/1)) ([05c6db7](https://github.com/rde-master/angebotssucher/commit/05c6db714c2295d1d88578669b1029c9d3f88292))
+
+### Dokumentation
+
+* Release 1.0.0 geprüft ([7f1b7c3](https://github.com/rde-master/angebotssucher/commit/7f1b7c3ab074475fced037276b370cf63284ffa4))
+
 ## [1.0.0](https://github.com/rde-master/angebotssucher/compare/v0.6.0...v1.0.0) (2026-12-11)
 
 ### ⚠ BREAKING CHANGES
