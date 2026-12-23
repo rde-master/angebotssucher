@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.2](https://github.com/rde-master/angebotssucher/compare/v1.0.1...v1.0.2) (2026-12-23)
+
+* **deps:** bump hono from 4.13.24 to 4.13.28 ([#2](https://github.com/rde-master/angebotssucher/issues/2)) ([306f1b1](https://github.com/rde-master/angebotssucher/commit/306f1b1ed411d8e13810429033efcb37c02f9f0b))
+
+### Fehlerbehebungen
+
+* **security:** domutils auf gepatchte Version aktualisiert ([#3](https://github.com/rde-master/angebotssucher/issues/3)) ([07a29ce](https://github.com/rde-master/angebotssucher/commit/07a29ce742b86c1bae0c2d3010004ceae3daf8c4))
+
 ## [1.0.1](https://github.com/rde-master/angebotssucher/compare/v1.0.0...v1.0.1) (2026-12-15)
 
 ### Fehlerbehebungen
